@@ -1,0 +1,20 @@
+{
+  "name": "saas-auto",
+  "version": "1.0.0",
+  "description": "SaaS platform for automotive dealerships",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "echo 'Development environment starting...'",
+    "build": "echo 'Building all packages...'",
+    "test": "echo 'Running tests...'"
+  },
+  "devDependencies": {
+    "typescript": "^5.2.2",
+    "prettier": "^3.0.3",
+    "eslint": "^8.50.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
