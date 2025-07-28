@@ -1,0 +1,18 @@
+{
+  "name": "@saas-auto/monitoring",
+  "version": "1.0.0",
+  "description": "Monitoring and metrics for SaaS Auto",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "prom-client": "^14.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.2.2",
+    "@types/node": "^18.17.0"
+  }
+}

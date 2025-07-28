@@ -38,3 +38,30 @@ health: ## Check if services are running
 	@echo "🔍 Checking services..."
 	@curl -s http://localhost:3000/health || echo "❌ API not running"
 	@echo "✅ Health check complete"
+
+deploy: ## Deploy to environment (usage: make deploy ENV=development)
+	@./infrastructure/scripts/deploy.sh $(ENV)
+
+deploy-dev: ## Deploy to development
+	@./infrastructure/scripts/deploy.sh development
+
+deploy-prod: ## Deploy to production
+	@./infrastructure/scripts/deploy.sh production
+
+health-full: ## Complete health check
+	@./infrastructure/scripts/health-check.sh
+
+logs: ## Show all logs
+	docker-compose -f docker-compose.dev.yml logs -f
+
+status: ## Show container status
+	docker-compose -f docker-compose.dev.yml ps
+
+restart: ## Restart all services
+	docker-compose -f docker-compose.dev.yml restart
+
+update: ## Update dependencies
+	npm update --workspaces
+
+security-check: ## Run security audit
+	npm audit --audit-level=high

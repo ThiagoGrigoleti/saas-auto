@@ -12,7 +12,8 @@
     "build": "echo 'Building all packages...'",
     "test": "echo 'Running tests...'",
     "dev:logs": "docker-compose -f docker-compose.dev.yml logs -f",
-    "dev:down": "docker-compose -f docker-compose.dev.yml down"
+    "dev:down": "docker-compose -f docker-compose.dev.yml down",
+    "setup": "./tools/scripts/dev-setup.sh"
   },
   "devDependencies": {
     "eslint": "^8.50.0",

@@ -1,0 +1,20 @@
+{
+  "name": "@saas-auto/logger",
+  "version": "1.0.0",
+  "description": "Structured logging for SaaS Auto",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "react-router": "^7.7.1",
+    "react-router-dom": "^7.7.1",
+    "winston": "^3.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.17.0",
+    "typescript": "^5.2.2"
+  }
+}
