@@ -2,14 +2,14 @@ import { z } from 'zod';
 
 const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'staging', 'production']).default('development'),
-  PORT: z.string().transform(Number).default(3000),
+  PORT: z.number().default(3000),
   DB_HOST: z.string().default('localhost'),
-  DB_PORT: z.string().transform(Number).default(5432),
+  DB_PORT: z.number().default(5432),
   DB_NAME: z.string().default('saas_auto_dev'),
   DB_USER: z.string().default('postgres'),
   DB_PASSWORD: z.string().default('devpassword'),
   REDIS_HOST: z.string().default('localhost'),
-  REDIS_PORT: z.string().transform(Number).default(6379),
+  REDIS_PORT: z.number().default(6379),
   JWT_SECRET: z.string().min(32).default('development-secret-key-change-in-production'),
   LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info')
 });

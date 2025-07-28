@@ -65,3 +65,13 @@ update: ## Update dependencies
 
 security-check: ## Run security audit
 	npm audit --audit-level=high
+
+fix-build: ## Fix build issues
+	@./tools/scripts/fix-build.sh
+
+clean-all: ## Clean everything and reinstall
+	@echo "🧹 Deep cleaning..."
+	@find . -name "node_modules" -type d -prune -exec rm -rf {} + 2>/dev/null || true
+	@find . -name "dist" -type d -prune -exec rm -rf {} + 2>/dev/null || true
+	@find . -name "package-lock.json" -delete 2>/dev/null || true
+	@echo "✅ Cleaned!"
