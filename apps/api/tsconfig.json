@@ -14,8 +14,13 @@
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "./dist",
-    "rootDir": "./src",
-    "types": ["node", "jest"]
+    "types": ["node", "jest"],
+    "baseUrl": ".",
+    "paths": {
+      "@saas-auto/logger": ["../../packages/logger/src"],
+      "@saas-auto/shared": ["../../packages/shared/src"],
+      "@saas-auto/monitoring": ["../../packages/monitoring/src"]
+    }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"]
