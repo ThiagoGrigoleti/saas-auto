@@ -1,0 +1,545 @@
+// apps/api/src/controllers/BaseController.ts
+import { Request, Response, NextFunction } from 'express';
+import { logger } from '@saas-auto/logger';
+import { z } from 'zod';
+
+// ==================== EXPRESS USER TYPE AUGMENTATION ====================
+
+declare global {
+  namespace Express {
+    interface User {
+      id: string;
+      tenantId?: string;
+      role?: string;
+      permissions?: string[];
+      [key: string]: any;
+    }
+    interface Request {
+      user?: User;
+    }
+  }
+}
+
+// ==================== INTERFACES & TYPES ====================
+
+export interface RequestContext {
+  tenantId?: string;
+  userId?: string;
+  requestId: string;
+  operation: string;
+  userAgent?: string;
+  ip?: string;
+}
+
+export interface ApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  error?: {
+    code: string;
+    message: string;
+    details?: any;
+  };
+  metadata?: {
+    timestamp: string;
+    requestId: string;
+    version: string;
+    duration?: string;
+  };
+}
+
+export interface PaginationMeta {
+  total: number;
+  limit: number;
+  offset: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+  totalPages: number;
+  currentPage: number;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  pagination: PaginationMeta;
+}
+
+// ==================== ERROR CLASSES ====================
+
+export abstract class AppError extends Error {
+  abstract statusCode: number;
+  abstract code: string;
+  details?: any;
+
+  constructor(message: string, details?: any) {
+    super(message);
+    this.details = details;
+    this.name = this.constructor.name;
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
+
+export class ValidationError extends AppError {
+  statusCode = 400;
+  code = 'VALIDATION_ERROR';
+}
+
+export class UnauthorizedError extends AppError {
+  statusCode = 401;
+  code = 'UNAUTHORIZED';
+}
+
+export class ForbiddenError extends AppError {
+  statusCode = 403;
+  code = 'FORBIDDEN';
+}
+
+export class NotFoundError extends AppError {
+  statusCode = 404;
+  code = 'NOT_FOUND';
+}
+
+export class ConflictError extends AppError {
+  statusCode = 409;
+  code = 'CONFLICT';
+}
+
+export class UnprocessableEntityError extends AppError {
+  statusCode = 422;
+  code = 'UNPROCESSABLE_ENTITY';
+}
+
+export class TooManyRequestsError extends AppError {
+  statusCode = 429;
+  code = 'TOO_MANY_REQUESTS';
+}
+
+export class InternalServerError extends AppError {
+  statusCode = 500;
+  code = 'INTERNAL_ERROR';
+}
+
+export class ServiceUnavailableError extends AppError {
+  statusCode = 503;
+  code = 'SERVICE_UNAVAILABLE';
+}
+
+// ==================== BASE CONTROLLER CLASS ====================
+
+export abstract class BaseController {
+  
+  // ==================== CONTEXT MANAGEMENT ====================
+  
+  /**
+   * Extrai e constrói o contexto da requisição
+   */
+  protected getRequestContext(req: Request): RequestContext {
+    return {
+      tenantId: this.extractTenantId(req),
+      userId: req.user?.id,
+      requestId: this.extractRequestId(req),
+      operation: `${req.method} ${req.route?.path || req.path}`,
+      userAgent: req.headers['user-agent'],
+      ip: this.getClientIP(req)
+    };
+  }
+
+  /**
+   * Extrai o Tenant ID do request (header, subdomain, etc)
+   */
+  private extractTenantId(req: Request): string | undefined {
+    // Prioridade: header > subdomain > user.tenantId
+    return (
+      req.headers['x-tenant-id'] as string ||
+      this.extractTenantFromSubdomain(req) ||
+      req.user?.tenantId
+    );
+  }
+
+  /**
+   * Extrai tenant do subdomain (ex: tenant1.api.exemplo.com)
+   */
+  private extractTenantFromSubdomain(req: Request): string | undefined {
+    const host = req.headers.host;
+    if (!host) return undefined;
+    
+    const parts = host.split('.');
+    if (parts.length >= 3) {
+      return parts[0]; // primeiro subdomain
+    }
+    return undefined;
+  }
+
+  /**
+   * Gera ou extrai Request ID único
+   */
+  private extractRequestId(req: Request): string {
+    const existingId = req.headers['x-request-id'] as string;
+    if (existingId) return existingId;
+    
+    return `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  }
+
+  /**
+   * Obtém IP real do cliente (considerando proxies)
+   */
+  private getClientIP(req: Request): string {
+    return (
+      req.headers['x-forwarded-for'] as string ||
+      req.headers['x-real-ip'] as string ||
+      req.connection.remoteAddress ||
+      req.ip ||
+      'unknown'
+    );
+  }
+
+  // ==================== LOGGING ====================
+
+  /**
+   * Log do início da requisição
+   */
+  protected logRequest(req: Request, context: RequestContext): void {
+    logger.info('Request started', context, {
+      method: req.method,
+      path: req.path,
+      query: req.query,
+      body: this.sanitizeLogData(req.body),
+      headers: this.sanitizeHeaders(req.headers)
+    });
+  }
+
+  /**
+   * Log da resposta bem-sucedida
+   */
+  protected logResponse(context: RequestContext, statusCode: number, duration: number): void {
+    logger.info('Request completed successfully', context, {
+      statusCode,
+      duration: `${duration}ms`,
+      durationCategory: this.categorizeDuration(duration)
+    });
+  }
+
+  /**
+   * Log de erro
+   */
+  protected logError(error: Error, context: RequestContext, statusCode?: number): void {
+    logger.error('Request failed', error, context, {
+      statusCode,
+      errorName: error.name,
+      errorType: error.constructor.name
+    });
+  }
+
+  /**
+   * Remove dados sensíveis dos logs
+   */
+  private sanitizeLogData(data: any): any {
+    if (!data || typeof data !== 'object') return data;
+    
+    const sensitiveFields = ['password', 'token', 'secret', 'key', 'authorization'];
+    const sanitized = { ...data };
+    
+    for (const field of sensitiveFields) {
+      if (sanitized[field]) {
+        sanitized[field] = '[REDACTED]';
+      }
+    }
+    
+    return sanitized;
+  }
+
+  /**
+   * Remove headers sensíveis dos logs
+   */
+  private sanitizeHeaders(headers: any): any {
+    const sensitiveHeaders = ['authorization', 'cookie', 'x-api-key'];
+    const sanitized = { ...headers };
+    
+    for (const header of sensitiveHeaders) {
+      if (sanitized[header]) {
+        sanitized[header] = '[REDACTED]';
+      }
+    }
+    
+    return sanitized;
+  }
+
+  /**
+   * Categoriza duração para métricas
+   */
+  private categorizeDuration(duration: number): string {
+    if (duration < 100) return 'fast';
+    if (duration < 500) return 'normal';
+    if (duration < 2000) return 'slow';
+    return 'very_slow';
+  }
+
+  // ==================== VALIDATION ====================
+
+  /**
+   * Valida dados usando schema Zod
+   */
+  protected validateRequest<T>(schema: z.ZodSchema<T>, data: any): T {
+    try {
+      return schema.parse(data);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const details = error.issues.map(err => ({
+          field: err.path.join('.'),
+          message: err.message,
+          code: err.code,
+          received: (err as any).received // received may not exist on all issue types
+        }));
+        
+        throw new ValidationError('Request validation failed', details);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Valida múltiplos dados de uma vez
+   */
+  protected validateMultiple(validations: { [key: string]: { schema: z.ZodSchema, data: any } }): any {
+    const results: any = {};
+    const errors: any[] = [];
+
+    for (const [key, { schema, data }] of Object.entries(validations)) {
+      try {
+        results[key] = schema.parse(data);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          errors.push({
+            source: key,
+            errors: error.issues
+          });
+        }
+      }
+    }
+
+    if (errors.length > 0) {
+      throw new ValidationError('Multiple validation errors', errors);
+    }
+
+    return results;
+  }
+
+  // ==================== RESPONSE HELPERS ====================
+
+  /**
+   * Resposta de sucesso padronizada
+   */
+  protected success<T>(
+    res: Response, 
+    data: T, 
+    statusCode: number = 200, 
+    context?: RequestContext,
+    duration?: number
+  ): void {
+    const response: ApiResponse<T> = {
+      success: true,
+      data,
+      metadata: {
+        timestamp: new Date().toISOString(),
+        requestId: context?.requestId || 'unknown',
+        version: 'v1',
+        ...(duration && { duration: `${duration}ms` })
+      }
+    };
+
+    res.status(statusCode).json(response);
+  }
+
+  /**
+   * Resposta de sucesso com paginação
+   */
+  protected successWithPagination<T>(
+    res: Response,
+    items: T[],
+    pagination: PaginationMeta,
+    statusCode: number = 200,
+    context?: RequestContext,
+    duration?: number
+  ): void {
+    const response: ApiResponse<PaginatedResponse<T>> = {
+      success: true,
+      data: {
+        items,
+        pagination
+      },
+      metadata: {
+        timestamp: new Date().toISOString(),
+        requestId: context?.requestId || 'unknown',
+        version: 'v1',
+        ...(duration && { duration: `${duration}ms` })
+      }
+    };
+
+    res.status(statusCode).json(response);
+  }
+
+  /**
+   * Resposta de erro padronizada
+   */
+  protected error(
+    res: Response, 
+    error: AppError, 
+    context?: RequestContext,
+    duration?: number
+  ): void {
+    const response: ApiResponse = {
+      success: false,
+      error: {
+        code: error.code,
+        message: error.message,
+        details: error.details
+      },
+      metadata: {
+        timestamp: new Date().toISOString(),
+        requestId: context?.requestId || 'unknown',
+        version: 'v1',
+        ...(duration && { duration: `${duration}ms` })
+      }
+    };
+
+    res.status(error.statusCode).json(response);
+  }
+
+  /**
+   * Resposta de sucesso sem conteúdo (204)
+   */
+  protected noContent(res: Response): void {
+    res.status(204).send();
+  }
+
+  /**
+   * Resposta de criação bem-sucedida (201)
+   */
+  protected created<T>(res: Response, data: T, context?: RequestContext): void {
+    this.success(res, data, 201, context);
+  }
+
+  // ==================== PAGINATION HELPERS ====================
+
+  /**
+   * Cria metadata de paginação
+   */
+  protected createPaginationMeta(
+    total: number,
+    limit: number,
+    offset: number
+  ): PaginationMeta {
+    const totalPages = Math.ceil(total / limit);
+    const currentPage = Math.floor(offset / limit) + 1;
+
+    return {
+      total,
+      limit,
+      offset,
+      hasNext: offset + limit < total,
+      hasPrev: offset > 0,
+      totalPages,
+      currentPage
+    };
+  }
+
+  // ==================== ASYNC HANDLER ====================
+
+  /**
+   * Wrapper para handlers async com tratamento de erro automático
+   */
+  protected asyncHandler(
+    fn: (req: Request, res: Response, next: NextFunction, context: RequestContext) => Promise<void>
+  ) {
+    return (req: Request, res: Response, next: NextFunction) => {
+      const startTime = Date.now();
+      const context = this.getRequestContext(req);
+      
+      // Log da requisição
+      this.logRequest(req, context);
+      
+      // Adicionar request ID ao header de resposta
+      res.setHeader('x-request-id', context.requestId);
+      
+      Promise.resolve(fn(req, res, next, context))
+        .then(() => {
+          const duration = Date.now() - startTime;
+          this.logResponse(context, res.statusCode, duration);
+        })
+        .catch((error) => {
+          const duration = Date.now() - startTime;
+          
+          if (error instanceof AppError) {
+            this.logError(error, context, error.statusCode);
+            this.error(res, error, context, duration);
+          } else {
+            this.logError(error, context, 500);
+            const internalError = new InternalServerError(
+              'An unexpected error occurred',
+              process.env.NODE_ENV === 'development' ? error.stack : undefined
+            );
+            this.error(res, internalError, context, duration);
+          }
+        });
+    };
+  }
+
+  // ==================== UTILITY METHODS ====================
+
+  /**
+   * Verifica se o usuário tem permissão específica
+   */
+  protected hasPermission(req: Request, permission: string): boolean {
+    return req.user?.permissions?.includes(permission) || false;
+  }
+
+  /**
+   * Verifica se o usuário tem role específico
+   */
+  protected hasRole(req: Request, role: string): boolean {
+    return req.user?.role === role;
+  }
+
+  protected getTenantId(req: Request, context: RequestContext): string {
+  const tenantId = context.tenantId || req.user?.tenantId;
+  if (!tenantId) {
+    throw new ValidationError('Tenant ID is required');
+  }
+  return tenantId;
+}
+
+ protected requireAuth(req: Request): string {
+  if (!req.user?.id) {
+    throw new UnauthorizedError('User not authenticated');
+  }
+  return req.user.id;
+}
+  /**
+   * Verifica se o usuário é o próprio ou admin
+   */
+  protected canAccessUser(req: Request, targetUserId: string): boolean {
+    return req.user?.id === targetUserId || this.hasRole(req, 'admin');
+  }
+
+  /**
+   * Verifica se o usuário pode acessar o tenant
+   */
+  protected canAccessTenant(req: Request, targetTenantId: string): boolean {
+    return req.user?.tenantId === targetTenantId || this.hasRole(req, 'super_admin');
+  }
+
+  /**
+   * Limita campos retornados baseado em permissões
+   */
+  protected filterFieldsByPermission<T extends Record<string, any>>(
+    data: T,
+    req: Request,
+    restrictedFields: string[] = []
+  ): Partial<T> {
+    if (this.hasRole(req, 'admin')) return data;
+
+    const filtered = { ...data };
+    for (const field of restrictedFields) {
+      delete filtered[field];
+    }
+    return filtered;
+  }
+}
