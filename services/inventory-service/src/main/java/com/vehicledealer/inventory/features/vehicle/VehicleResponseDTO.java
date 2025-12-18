@@ -2,8 +2,10 @@ package com.vehicledealer.inventory.features.vehicle;
 
 import com.vehicledealer.inventory.features.vehicle.Vehicle.InventoryClassification;
 import com.vehicledealer.inventory.features.vehicle.Vehicle.VehicleStatus;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,6 +15,8 @@ import java.util.UUID;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class VehicleResponseDTO {
     private UUID id;
     private String make;

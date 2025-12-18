@@ -62,8 +62,6 @@ public class VehicleService {
         if (dto.getStatus() != null) {
             vehicle.setStatus(dto.getStatus());
         }
-
-        // Atualizar Financeiro
         if (dto.getAcquisitionCost() != null)
             vehicle.setAcquisitionCost(dto.getAcquisitionCost());
         if (dto.getEstimatedReconCost() != null)

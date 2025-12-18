@@ -2,11 +2,15 @@ package com.vehicledealer.inventory.features.communication.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class EvolutionWebhookDTO {
     private String type;
@@ -15,6 +19,8 @@ public class EvolutionWebhookDTO {
     private String apikey;
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class DataDTO {
         @JsonProperty("key")
@@ -31,6 +37,8 @@ public class EvolutionWebhookDTO {
     }
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class KeyDTO {
         private String remoteJid;
@@ -39,6 +47,8 @@ public class EvolutionWebhookDTO {
     }
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class MessageContentDTO {
         private String conversation;
@@ -51,12 +61,16 @@ public class EvolutionWebhookDTO {
     }
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ExtendedTextMessageDTO {
         private String text;
     }
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class AudioMessageDTO {
         private String url;

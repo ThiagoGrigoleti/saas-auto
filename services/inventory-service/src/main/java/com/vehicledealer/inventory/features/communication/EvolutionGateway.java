@@ -32,7 +32,13 @@ public class EvolutionGateway {
         logger.info("Sending message to {}: {}", remoteJid, text);
 
         try {
-            var payload = new SendMessageRequest(remoteJid, new TextMessage(text));
+            // Estrutura simplificada para Evolution v2 /message/sendText/{instance}
+            // { "number": "5511999999999", "text": "Olá", "delay": 1200 }
+            var payload = new EvolutionSendMessageDTO(
+                    remoteJid,
+                    text,
+                    1200 // delay simulado de digitação
+            );
 
             restClient.post()
                     .uri("/message/sendText/{instance}", instanceName)
@@ -44,18 +50,12 @@ public class EvolutionGateway {
 
         } catch (Exception e) {
             logger.error("Failed to send message to Evolution API", e);
-            // Em um cenário real, poderíamos enfileirar isso para nova tentativa
         }
     }
 
-    // Records para payload
-    record SendMessageRequest(String number, TextMessage options) {
-    } // O esquema da Evolution varia, simplificando para "sendText" específico
-      // Correção: Evolution v2 geralmente aceita "number", "text" etc diretamente ou
-      // aninhado dependendo do endpoint.
-      // Usar um mapa simples ou DTO dedicado é mais seguro.
-
-    // Assumindo corpo /message/sendText da Evolution v2:
-    record SendTextPayload(String number, String text, int delay) {
+    // DTO interno simplificado para o Gateway se comportar como Cliente
+    // Caso a API mude, alteramos apenas aqui ou no DTO externo.
+    // Usando record simples local para o payload flat da v2
+    record EvolutionSendMessageDTO(String number, String text, int delay) {
     }
 }
