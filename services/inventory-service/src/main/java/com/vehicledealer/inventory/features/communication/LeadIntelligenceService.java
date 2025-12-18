@@ -50,7 +50,7 @@ public class LeadIntelligenceService {
 
         try {
             var payload = Map.of(
-                    "model", "llama3-8b-8192", // Fast and capable for extraction
+                    "model", "llama3-8b-8192", // Rápido e capaz para extração
                     "messages", List.of(
                             Map.of("role", "system", "content", SYSTEM_PROMPT),
                             Map.of("role", "user", "content", text)),

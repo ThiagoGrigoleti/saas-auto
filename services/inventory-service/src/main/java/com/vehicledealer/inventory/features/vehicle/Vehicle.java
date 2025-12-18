@@ -31,7 +31,7 @@ public class Vehicle {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // --- Basic Info ---
+    // --- Informações Básicas ---
     @Column(nullable = false)
     private String make;
 
@@ -57,10 +57,10 @@ public class Vehicle {
     @Column(unique = true)
     private String chassis;
 
-    // --- Financial Intelligence (Velocity/ROI) ---
+    // --- Inteligência Financeira (Velocidade/ROI) ---
 
     @Column(nullable = false)
-    private BigDecimal price; // Retail Price (Price to Market)
+    private BigDecimal price; // Preço de Varejo (Preço de Mercado)
 
     @Column(name = "acquisition_cost")
     private BigDecimal acquisitionCost; // Custo de Compra
@@ -69,31 +69,31 @@ public class Vehicle {
     private BigDecimal estimatedReconCost; // Orçamento de Preparação
 
     @Column(name = "real_recon_cost")
-    private BigDecimal realReconCost; // Custo Real de Preparação (Feed from Recon)
+    private BigDecimal realReconCost; // Custo Real de Preparação (Feed da Preparação)
 
     @Column(name = "acquisition_date")
-    private LocalDate acquisitionDate; // "Start of Risk" - Holding Cost Timer
+    private LocalDate acquisitionDate; // "Início do Risco" - Cronômetro de Custo de Estoque
 
     @Column(name = "target_sale_date")
-    private LocalDate targetSaleDate; // Velocity Goal (e.g. Acquisition + 45 days)
+    private LocalDate targetSaleDate; // Meta de Velocidade (ex: Aquisição + 45 dias)
 
-    // --- Market Intelligence (Variable Management) ---
+    // --- Inteligência de Mercado (Gestão de Variáveis) ---
 
     @Enumerated(EnumType.STRING)
     @Column(name = "inventory_classification")
     private InventoryClassification classification; // PLATINUM, GOLD, SILVER, BRONZE
 
     @Column(name = "market_days_supply")
-    private Integer marketDaysSupply; // MDS (e.g., 40 days)
+    private Integer marketDaysSupply; // MDS (ex: 40 dias)
 
     @Column(name = "market_average_price")
-    private BigDecimal marketAveragePrice; // Context for pricing
+    private BigDecimal marketAveragePrice; // Contexto para precificação
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private VehicleStatus status;
 
-    // --- Integration ---
+    // --- Integração ---
     @Type(JsonType.class)
     @Column(columnDefinition = "jsonb")
     @Builder.Default
@@ -114,10 +114,10 @@ public class Vehicle {
     }
 
     public enum InventoryClassification {
-        PLATINUM, // High Demand, High Profit (Hold Price)
-        GOLD, // Balanced
+        PLATINUM, // Alta Demanda, Alto Lucro (Manter Preço)
+        GOLD, // Equilibrado
         SILVER, // Volume
-        BRONZE, // Problematic (Exit fast)
-        SCRAP // Wholesale/Auction
+        BRONZE, // Problemático (Sair rápido)
+        SCRAP // Atacado/Leilão
     }
 }

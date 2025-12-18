@@ -40,8 +40,9 @@ public class VehicleService {
     @Transactional(readOnly = true)
     public VehicleResponseDTO getVehicleById(UUID id) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Vehicle not found")); // Using IllegalArgument for
-                                                                                       // simplicity with new handler
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle not found")); // Usando IllegalArgument para
+                                                                                       // simplicidade com o novo
+                                                                                       // handler
         return mapToDTO(vehicle);
     }
 
@@ -62,7 +63,7 @@ public class VehicleService {
             vehicle.setStatus(dto.getStatus());
         }
 
-        // Update Financials
+        // Atualizar Financeiro
         if (dto.getAcquisitionCost() != null)
             vehicle.setAcquisitionCost(dto.getAcquisitionCost());
         if (dto.getEstimatedReconCost() != null)
@@ -87,7 +88,7 @@ public class VehicleService {
     }
 
     private Vehicle mapToEntity(VehicleRequestDTO dto) {
-        // Simple logic: if acquisition date is missing, default to today
+        // Lógica simples: se a data de aquisição faltar, assume hoje
         LocalDate acqDate = dto.getAcquisitionDate() != null ? dto.getAcquisitionDate() : LocalDate.now();
 
         return Vehicle.builder()
@@ -103,16 +104,16 @@ public class VehicleService {
                 .transmission(dto.getTransmission())
                 .plate(dto.getPlate())
                 .chassis(dto.getChassis())
-                // Financials
+                // Financeiro
                 .acquisitionCost(dto.getAcquisitionCost())
                 .estimatedReconCost(dto.getEstimatedReconCost())
                 .acquisitionDate(acqDate)
-                .targetSaleDate(acqDate.plusDays(45)) // Velocity Goal: 45 days turn
-                // Strategy
+                .targetSaleDate(acqDate.plusDays(45)) // Meta de Velocidade: Giro de 45 dias
+                // Estratégia
                 .classification(dto.getClassification())
                 .marketDaysSupply(dto.getMarketDaysSupply())
                 .marketAveragePrice(dto.getMarketAveragePrice())
-                // Meta
+                // Metadados
                 .integrationData(dto.getIntegrationData())
                 .build();
     }
@@ -132,17 +133,17 @@ public class VehicleService {
                 .transmission(vehicle.getTransmission())
                 .plate(vehicle.getPlate())
                 .chassis(vehicle.getChassis())
-                // Financials
+                // Financeiro
                 .acquisitionCost(vehicle.getAcquisitionCost())
                 .estimatedReconCost(vehicle.getEstimatedReconCost())
                 .realReconCost(vehicle.getRealReconCost())
                 .acquisitionDate(vehicle.getAcquisitionDate())
                 .targetSaleDate(vehicle.getTargetSaleDate())
-                // Strategy
+                // Estratégia
                 .classification(vehicle.getClassification())
                 .marketDaysSupply(vehicle.getMarketDaysSupply())
                 .marketAveragePrice(vehicle.getMarketAveragePrice())
-                // Meta
+                // Metadados
                 .status(vehicle.getStatus())
                 .integrationData(vehicle.getIntegrationData())
                 .createdAt(vehicle.getCreatedAt())

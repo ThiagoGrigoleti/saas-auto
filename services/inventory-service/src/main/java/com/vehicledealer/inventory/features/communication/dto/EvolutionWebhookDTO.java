@@ -62,6 +62,6 @@ public class EvolutionWebhookDTO {
         private String url;
         private String mimetype;
         private Integer seconds;
-        private Boolean ptt; // Push to talk (voice note)
+        private Boolean ptt; // Push to talk (nota de voz)
     }
 }

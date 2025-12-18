@@ -31,7 +31,7 @@ public class AudioIntelligenceService {
     public String transcribeAudioUrl(String audioUrl) {
         logger.info("Starting transcription for URL: {}", audioUrl);
         try {
-            // 1. Download Audio
+            // 1. Baixar Áudio
             byte[] audioBytes = restClient.get()
                     .uri(audioUrl)
                     .retrieve()
@@ -41,17 +41,19 @@ public class AudioIntelligenceService {
                 throw new IllegalArgumentException("Empty audio content");
             }
 
-            // 2. Send to Groq Whisper
-            // Note: In production, consider streaming or temp files to avoid memory issues
-            // with large files
-            // For WhatsApp audios (usually small OGGs), distinct bytes in memory is
-            // acceptable.
+            // 2. Enviar para Groq Whisper
+            // Nota: Em produção, considere streaming ou arquivos temporários para evitar
+            // problemas de memória
+            // com arquivos grandes
+            // Para áudios do WhatsApp (geralmente OGGs pequenos), bytes distintos na
+            // memória são
+            // aceitáveis.
 
             MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
             parts.add("file", new ByteArrayResource(audioBytes) {
                 @Override
                 public String getFilename() {
-                    return "audio.ogg"; // Groq handles OGG
+                    return "audio.ogg"; // Groq suporta OGG
                 }
             });
             parts.add("model", "whisper-large-v3");

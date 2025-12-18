@@ -44,18 +44,18 @@ public class EvolutionGateway {
 
         } catch (Exception e) {
             logger.error("Failed to send message to Evolution API", e);
-            // In a real scenario, we might queue this for retry
+            // Em um cenário real, poderíamos enfileirar isso para nova tentativa
         }
     }
 
-    // Records for payload
+    // Records para payload
     record SendMessageRequest(String number, TextMessage options) {
-    } // Evolution schema varies, simplifying for "sendText" specific
-    // Correction: Evolution v2 usually takes "number", "text" etc directly or
-    // nested depending on endpoint.
-    // Using simple map or dedicated DTO is safer.
+    } // O esquema da Evolution varia, simplificando para "sendText" específico
+      // Correção: Evolution v2 geralmente aceita "number", "text" etc diretamente ou
+      // aninhado dependendo do endpoint.
+      // Usar um mapa simples ou DTO dedicado é mais seguro.
 
-    // Assuming Evolution v2 /message/sendText body:
+    // Assumindo corpo /message/sendText da Evolution v2:
     record SendTextPayload(String number, String text, int delay) {
     }
 }

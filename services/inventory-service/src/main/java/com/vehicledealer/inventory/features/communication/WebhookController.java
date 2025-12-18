@@ -28,7 +28,7 @@ public class WebhookController {
         var message = webhook.getData().getMessage();
         var key = webhook.getData().getKey();
 
-        // Skip messages sent by me
+        // Pular mensagens enviadas por mim
         if (key.isFromMe()) {
             return ResponseEntity.ok().build();
         }
@@ -36,25 +36,26 @@ public class WebhookController {
         String content = null;
         LeadInteraction.MessageType type = LeadInteraction.MessageType.TEXT;
 
-        // 1. Handle Audio
+        // 1. Tratar Áudio
         if (message.getAudioMessage() != null) {
             logger.info("Audio received from {}", key.getRemoteJid());
             type = LeadInteraction.MessageType.AUDIO;
-            // Ensure URL exists (Evolution v2 sometimes gives base64, usually URL)
+            // Garantir que a URL existe (Evolution v2 às vezes fornece base64, geralmente
+            // URL)
             String audioUrl = message.getAudioMessage().getUrl();
             if (audioUrl != null) {
                 content = audioService.transcribeAudioUrl(audioUrl);
                 logger.info("Transcribed audio: {}", content);
             }
         }
-        // 2. Handle Text
+        // 2. Tratar Texto
         else if (message.getConversation() != null || message.getExtendedTextMessage() != null) {
             content = message.getConversation() != null ? message.getConversation()
                     : message.getExtendedTextMessage().getText();
             logger.info("Text received from {}: {}", key.getRemoteJid(), content);
         }
 
-        // 3. Process Intelligence & Persist
+        // 3. Processar Inteligência e Persistir
         if (content != null && !content.isEmpty()) {
             var analysis = leadService.analyzeText(content);
 
