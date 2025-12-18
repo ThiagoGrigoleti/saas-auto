@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: inventory-service
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:saas_auto}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+
+
+logging:
+  level:
+    com.vehicledealer: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: INFO
+
+groq:
+  api:
+    key: ${GROQ_API_KEY:gsk_YOUR_KEY_HERE}
+
+evolution:
+  api:
+    url: ${EVOLUTION_API_URL:http://localhost:8080}
+    instance: ${EVOLUTION_INSTANCE:novamotors_main}
+    apikey: ${EVOLUTION_APIKEY:CHANGE_ME}
