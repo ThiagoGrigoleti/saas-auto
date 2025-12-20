@@ -6,6 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.vehicledealer.inventory.features.vehicle.VehicleRequestDTO;
+import com.vehicledealer.inventory.features.vehicle.VehicleResponseDTO;
+
 import java.util.List;
 import java.util.UUID;
 
