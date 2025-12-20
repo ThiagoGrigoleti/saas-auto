@@ -1,4 +1,4 @@
-package com.vehicledealer.inventory.features.communication.intelligence;
+package com.vehicledealer.inventory.features.leads.scoring;
 
 import com.vehicledealer.inventory.features.leads.Lead;
 import com.vehicledealer.inventory.features.leads.LeadInteraction;
@@ -145,7 +145,6 @@ public class LeadScoringService {
     @Scheduled(cron = "0 0 3 * * SUN")
     @Transactional
     public void cleanupOldInteractions() {
-        // Implementação futura: deleteAll ...
         System.out.println("Running interaction cleanup job...");
     }
 }

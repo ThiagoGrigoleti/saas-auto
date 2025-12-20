@@ -1,6 +1,6 @@
 package com.vehicledealer.inventory.features.leads;
 
-import com.vehicledealer.inventory.features.communication.intelligence.LeadScoringService;
+import com.vehicledealer.inventory.features.leads.scoring.LeadScoringService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
