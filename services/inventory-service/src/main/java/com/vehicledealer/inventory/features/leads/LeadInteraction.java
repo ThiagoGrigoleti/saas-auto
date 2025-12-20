@@ -39,6 +39,8 @@ public class LeadInteraction {
     @Column(columnDefinition = "jsonb")
     private Map<String, Object> metadata;
 
+    private Double value; // Generic value: Seconds, Currency, etc.
+
     private Integer scoreImpact;
 
     @CreatedDate
@@ -55,6 +57,8 @@ public class LeadInteraction {
         SITE_VISIT,
         VDP_VISIT,
         EMAIL_OPENED,
-        PHONE_CALL
+        PHONE_CALL,
+        SIMULATION,
+        PHOTOS
     }
 }

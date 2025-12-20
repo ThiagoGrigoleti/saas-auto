@@ -60,6 +60,29 @@ public class Lead {
     @com.fasterxml.jackson.annotation.JsonIgnore
     private List<LeadInteraction> interactions;
 
+    @Column(name = "behavioral_score")
+    private Integer behavioralScore;
+
+    @Column(name = "profile_score")
+    private Integer profileScore;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "matrix_quadrant")
+    private MatrixQuadrant matrixQuadrant;
+
+    @Column(name = "last_interaction_at")
+    private LocalDateTime lastInteractionAt;
+
+    @Column(name = "scoring_version")
+    private Integer scoringVersion;
+
+    public enum MatrixQuadrant {
+        Q1_HOT,
+        Q2_WARM,
+        Q3_MISALIGNED,
+        Q4_COLD
+    }
+
     public enum LeadStatus {
         NEW, CONTACTED, QUALIFIED, VISITING, NEGOTIATING, CONVERTED, LOST
     }
