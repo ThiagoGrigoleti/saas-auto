@@ -14,12 +14,12 @@
     <name>Services Module</name>
 
     <modules>
-        <module>api-gateway</module>
-        <module>auth-service</module>
+        <!-- <module>api-gateway</module> -->
+        <!-- <module>auth-service</module> -->
         <module>inventory-service</module>
-        <module>lead-service</module>
-        <module>notification-service</module>
-        <module>admin-service</module>
-        <module>web-bff</module>
+        <!-- <module>lead-service</module> -->
+        <!-- <module>notification-service</module> -->
+        <!-- <module>admin-service</module> -->
+        <!-- <module>web-bff</module> -->
     </modules>
 </project>

@@ -50,4 +50,6 @@ target/
 *.ear
 
 # Project Specific
+# Project Specific
 tools/
+*.zip

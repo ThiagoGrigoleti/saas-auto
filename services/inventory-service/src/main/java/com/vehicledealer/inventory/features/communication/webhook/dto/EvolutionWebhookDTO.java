@@ -6,8 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -76,6 +74,6 @@ public class EvolutionWebhookDTO {
         private String url;
         private String mimetype;
         private Integer seconds;
-        private Boolean ptt; // Push to talk (nota de voz)
+        private Boolean ptt;
     }
 }
