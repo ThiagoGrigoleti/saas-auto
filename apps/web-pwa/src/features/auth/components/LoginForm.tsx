@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export default function LoginForm() {
-    // 1. Logic extracted to Hook
+
     const { mutate: loginUser, isPending } = useLogin();
 
     const {

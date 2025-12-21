@@ -42,9 +42,8 @@ public class VehicleService {
     @Transactional(readOnly = true)
     public VehicleResponseDTO getVehicleById(UUID id) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Vehicle not found")); // Usando IllegalArgument para
-                                                                                       // simplicidade com o novo
-                                                                                       // handler
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
+
         return mapToDTO(vehicle);
     }
 
@@ -88,7 +87,7 @@ public class VehicleService {
     }
 
     private Vehicle mapToEntity(VehicleRequestDTO dto) {
-        // Lógica simples: se a data de aquisição faltar, assume hoje
+
         LocalDate acqDate = dto.getAcquisitionDate() != null ? dto.getAcquisitionDate() : LocalDate.now();
 
         return Vehicle.builder()
@@ -104,16 +103,16 @@ public class VehicleService {
                 .transmission(dto.getTransmission())
                 .plate(dto.getPlate())
                 .chassis(dto.getChassis())
-                // Financeiro
+
                 .acquisitionCost(dto.getAcquisitionCost())
                 .estimatedReconCost(dto.getEstimatedReconCost())
                 .acquisitionDate(acqDate)
-                .targetSaleDate(acqDate.plusDays(45)) // Meta de Velocidade: Giro de 45 dias
-                // Estratégia
+                .targetSaleDate(acqDate.plusDays(45))
+
                 .classification(dto.getClassification())
                 .marketDaysSupply(dto.getMarketDaysSupply())
                 .marketAveragePrice(dto.getMarketAveragePrice())
-                // Metadados
+
                 .integrationData(dto.getIntegrationData())
                 .build();
     }
@@ -133,17 +132,17 @@ public class VehicleService {
                 .transmission(vehicle.getTransmission())
                 .plate(vehicle.getPlate())
                 .chassis(vehicle.getChassis())
-                // Financeiro
+
                 .acquisitionCost(vehicle.getAcquisitionCost())
                 .estimatedReconCost(vehicle.getEstimatedReconCost())
                 .realReconCost(vehicle.getRealReconCost())
                 .acquisitionDate(vehicle.getAcquisitionDate())
                 .targetSaleDate(vehicle.getTargetSaleDate())
-                // Estratégia
+
                 .classification(vehicle.getClassification())
                 .marketDaysSupply(vehicle.getMarketDaysSupply())
                 .marketAveragePrice(vehicle.getMarketAveragePrice())
-                // Metadados
+
                 .status(vehicle.getStatus())
                 .integrationData(vehicle.getIntegrationData())
                 .createdAt(vehicle.getCreatedAt())

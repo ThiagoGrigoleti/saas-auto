@@ -24,13 +24,6 @@ public class TenantFilter extends OncePerRequestFilter {
         if (tenantId != null && !tenantId.isBlank()) {
             TenantContext.setTenantId(tenantId);
         } else {
-            // In a strict environment, we might want to reject the request here.
-            // For now, we allow it but the Aspect will log a warning and not enable the
-            // filter,
-            // which might lead to empty results (safe) or full results (unsafe if filter
-            // not applied).
-            // Given "Zero Trust", the Access Control logic (Step 3) should block
-            // unauthenticated access anyway.
         }
 
         try {

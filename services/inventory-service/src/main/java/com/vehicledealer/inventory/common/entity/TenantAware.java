@@ -35,6 +35,6 @@ public abstract class TenantAware {
 
     @PreUpdate
     public void preUpdate() {
-        // Prevent tenantId change
+
     }
 }

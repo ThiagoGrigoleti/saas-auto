@@ -45,7 +45,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private Bucket createNewBucket(String ip) {
-        // Limit: 20 requests per second per IP
+
         Bandwidth limit = Bandwidth.classic(20, Refill.greedy(20, Duration.ofSeconds(1)));
         return Bucket.builder().addLimit(limit).build();
     }

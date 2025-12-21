@@ -19,7 +19,6 @@ public class TenantAspect {
     @PersistenceContext
     private EntityManager entityManager;
 
-    // Run before any Repository method execution
     @Before("execution(* com.vehicledealer.inventory..*Repository.*(..))")
     public void enableTenantFilter() {
         String tenantId = TenantContext.getTenantId();

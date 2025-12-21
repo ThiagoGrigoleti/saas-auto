@@ -18,20 +18,18 @@ public class JacksonConfig {
     @Primary
     public ObjectMapper objectMapper() {
         return JsonMapper.builder()
-                // 1. Block Default Typing (Root cause of RCE)
+
                 .disable(MapperFeature.USE_BASE_TYPE_AS_DEFAULT_IMPL)
 
-                // 2. Safe Polymorphism (if needed in future) - Whitelist approach
                 .polymorphicTypeValidator(
                         BasicPolymorphicTypeValidator.builder()
-                                .allowIfBaseType("com.vehicledealer") // Only trust our packages
+                                .allowIfBaseType("com.vehicledealer")
                                 .allowIfBaseType("java.util.ArrayList")
                                 .allowIfBaseType("java.util.HashMap")
                                 .build())
 
-                // 3. Fail on unknown properties (Strict contract)
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true)
-                .addModule(new JavaTimeModule()) // Ensure Date/Time support works
+                .addModule(new JavaTimeModule())
                 .build();
     }
 }

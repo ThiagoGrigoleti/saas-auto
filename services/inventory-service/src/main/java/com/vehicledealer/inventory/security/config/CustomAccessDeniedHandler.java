@@ -21,8 +21,6 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
-        // Using a simple JSON structure. In a real scenario, use RFC 7807 ProblemDetail
-        // or your ErrorDTO
         String json = String.format(
                 "{\"status\": 403, \"error\": \"Forbidden\", \"message\": \"%s\", \"path\": \"%s\"}",
                 "Access Denied: You do not have permission to access this resource.",

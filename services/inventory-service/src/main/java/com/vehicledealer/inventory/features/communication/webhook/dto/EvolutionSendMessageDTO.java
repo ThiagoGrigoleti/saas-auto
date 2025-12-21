@@ -27,7 +27,7 @@ public class EvolutionSendMessageDTO {
     @AllArgsConstructor
     public static class OptionsDTO {
         private int delay;
-        private String presence; // "composing"
+        private String presence;
     }
 
     @Data

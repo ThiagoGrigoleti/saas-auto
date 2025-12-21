@@ -21,9 +21,8 @@ import lombok.RequiredArgsConstructor;
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 @RequiredArgsConstructor
-@Import(JwtSecurityConfig.class) // Import the Lib Configuration (Beans) from common-security
-// Note: Ensure 'libs/common-security' is built and indexed if imports appear
-// red in IDE.
+@Import(JwtSecurityConfig.class)
+
 public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -40,15 +39,14 @@ public class SecurityConfig {
                                                 .authenticationEntryPoint(new CustomAuthenticationEntryPoint())
                                                 .accessDeniedHandler(new CustomAccessDeniedHandler()))
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers("/actuator/health", "/actuator/info").permitAll() // Public
-                                                                                                                   // health
-                                                                                                                   // check
-                                                .requestMatchers("/actuator/**").hasRole("ADMIN") // Secure other
-                                                                                                  // actuator endpoints
+                                                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+
+                                                .requestMatchers("/actuator/**").hasRole("ADMIN")
+
                                                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll()
                                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                                                 .anyRequest().authenticated())
-                                // Filter Order: RateLimit -> Tenant -> JWT -> Spring Security
+
                                 .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class)
                                 .addFilterAfter(tenantFilter, RateLimitingFilter.class)
                                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -32,10 +32,10 @@ public class LeadService {
     @Transactional
     public LeadResponseDTO createLead(LeadRequestDTO request, String tenantId) {
         Lead lead = request.toEntity(tenantId);
-        // Ensure tenantId is set (redundant if mapped in toEntity, but safe)
+
         lead.setTenantId(tenantId);
         
-        // Auto-scoring logic placeholder
+
         lead.setScore(calculateInitialScore(lead));
         
         Lead saved = leadRepository.save(lead);
@@ -64,11 +64,11 @@ public class LeadService {
     public void deleteLead(String id, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
-        // Soft delete implementation usually, but for now hard delete or status change
-        // If checking status for soft delete:
+
+
         lead.setStatus(LeadStatus.ARCHIVED);
         leadRepository.save(lead);
-        // Or actual delete: leadRepository.delete(lead);
+
     }
 
     @Transactional(readOnly = true)
@@ -85,7 +85,7 @@ public class LeadService {
         
         lead.setStatus(status);
         if (StringUtils.hasText(notes)) {
-            // Append notes logic
+
             String currentNotes = lead.getNotes() != null ? lead.getNotes() : "";
             lead.setNotes(currentNotes + "\n[" + LocalDateTime.now() + "] Status change to " + status + ": " + notes);
         }
@@ -99,7 +99,7 @@ public class LeadService {
                 .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
         
         lead.setAssignedToId(sellerId);
-        // Could notify seller here
+
         return LeadResponseDTO.fromEntity(leadRepository.save(lead));
     }
 
@@ -140,14 +140,14 @@ public class LeadService {
 
     @Transactional(readOnly = true)
     public List<LeadResponseDTO> getPendingFollowUps(String assignedToId, String tenantId) {
-        // Simple logic: find leads where nextFollowupDate is before now and status is active
-        // Implementation omitted for brevity, returning empty list
+
+
         return List.of(); 
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> getLeadStatistics(LocalDateTime from, LocalDateTime to, String tenantId) {
-        // Placeholder stats
+
         Map<String, Object> stats = new HashMap<>();
         stats.put("total", leadRepository.count());
         return stats;
@@ -186,7 +186,7 @@ public class LeadService {
     public Map<String, Object> getLeadHistory(String id, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
-        // In a real system, we'd fetch from an audit table or history service
+
         return Map.of("leadId", id, "history", "Not implemented yet");
     }
 
@@ -218,7 +218,7 @@ public class LeadService {
             if (filter.source() != null) {
                 predicates.add(cb.equal(root.get("source"), filter.source()));
             }
-            // Add other filters as needed
+
             
             return cb.and(predicates.toArray(new Predicate[0]));
         };
@@ -235,6 +235,6 @@ public class LeadService {
         lead.setBudgetMin(request.budgetMin());
         lead.setBudgetMax(request.budgetMax());
         lead.setFinancingNeeded(request.financingNeeded());
-        // ... update other fields
+
     }
 }

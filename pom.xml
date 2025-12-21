@@ -21,6 +21,7 @@
     <modules>
         <module>libs</module>
         <module>services</module>
+        <module>services/financial-service</module>
     </modules>
 
     <properties>

@@ -38,7 +38,6 @@ public class WebhookController {
         var message = webhook.getData().getMessage();
         var key = webhook.getData().getKey();
 
-        // Pular mensagens enviadas por mim
         if (key.isFromMe()) {
             return ResponseEntity.ok().build();
         }
@@ -46,30 +45,26 @@ public class WebhookController {
         String content = null;
         String messageFormat = "TEXT";
 
-        // 1. Tratar Áudio
         if (message.getAudioMessage() != null) {
             logger.info("Audio received from {}", key.getRemoteJid());
             messageFormat = "AUDIO";
-            // Garantir que a URL existe (Evolution v2 às vezes fornece base64, geralmente
-            // URL)
+
             String audioUrl = message.getAudioMessage().getUrl();
             if (audioUrl != null) {
                 content = audioService.transcribeAudioUrl(audioUrl);
                 logger.info("Transcribed audio: {}", content);
             }
         }
-        // 2. Tratar Texto
+
         else if (message.getConversation() != null || message.getExtendedTextMessage() != null) {
             content = message.getConversation() != null ? message.getConversation()
                     : message.getExtendedTextMessage().getText();
             logger.info("Text received from {}: {}", key.getRemoteJid(), content);
         }
 
-        // 3. Processar Inteligência e Persistir
         if (content != null && !content.isEmpty()) {
             var analysis = leadService.analyzeText(content);
 
-            // Find or update Lead
             Lead lead = leadRepository.findByRemoteJid(key.getRemoteJid())
                     .orElseGet(() -> {
                         var newLead = Lead.builder()
@@ -77,7 +72,7 @@ public class WebhookController {
                                 .status(Lead.LeadStatus.NEW)
                                 .leadTemperature(Lead.LeadTemperature.COLD)
                                 .leadScore(0)
-                                .name(key.getRemoteJid()) // Fallback name
+                                .name(key.getRemoteJid())
                                 .build();
                         return leadRepository.save(newLead);
                     });

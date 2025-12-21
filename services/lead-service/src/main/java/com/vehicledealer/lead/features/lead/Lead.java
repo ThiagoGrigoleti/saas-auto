@@ -58,7 +58,7 @@ public class Lead {
     @Column(columnDefinition = "TEXT")
     private String notes;
     
-    // Interesse do Lead
+
     @Column(name = "interested_vehicle_type")
     private String interestedVehicleType;
     
@@ -71,21 +71,21 @@ public class Lead {
     @Column(name = "financing_needed")
     private Boolean financingNeeded = false;
     
-    // Scoring e Qualificação
+
     @Column(name = "score")
     private Integer score = 0;
     
     @Enumerated(EnumType.STRING)
     private LeadQualification qualification = LeadQualification.UNQUALIFIED;
     
-    // Relacionamentos
+
     @Column(name = "assigned_to_id")
     private String assignedToId;
     
     @Column(name = "vehicle_id")
     private String vehicleId;
     
-    // Tracking
+
     @Column(name = "last_contact_date")
     private LocalDateTime lastContactDate;
     
@@ -100,7 +100,7 @@ public class Lead {
     @Column(name = "tag")
     private Set<String> tags = new HashSet<>();
     
-    // Metadados
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -118,7 +118,7 @@ public class Lead {
     @Version
     private Long version;
     
-    // Enums
+
     public enum LeadStatus {
         NEW,
         CONTACTED,
@@ -150,7 +150,7 @@ public class Lead {
         HIGHLY_QUALIFIED
     }
     
-    // Métodos de negócio
+
     public boolean isActive() {
         return status != LeadStatus.WON 
             && status != LeadStatus.LOST 

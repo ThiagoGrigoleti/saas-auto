@@ -22,7 +22,7 @@ export function useLogin() {
         },
         onError: (error) => {
             if (axios.isAxiosError(error) && error.response?.data) {
-                // Safe access to error message
+
                 const message = error.response.data.message || 'Authentication failed';
                 toast.error(message);
             } else {

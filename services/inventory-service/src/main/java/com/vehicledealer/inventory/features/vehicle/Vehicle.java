@@ -31,7 +31,6 @@ public class Vehicle {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // --- Informações Básicas ---
     @Column(nullable = false)
     private String make;
 
@@ -57,10 +56,8 @@ public class Vehicle {
     @Column(unique = true)
     private String chassis;
 
-    // --- Inteligência Financeira (Velocidade/ROI) ---
-
     @Column(nullable = false)
-    private BigDecimal price; // Preço de Varejo (Preço de Mercado)
+    private BigDecimal price;
 
     @Column(name = "acquisition_cost")
     private BigDecimal acquisitionCost; // Custo de Compra
