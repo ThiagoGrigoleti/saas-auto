@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.0</version>
+        <version>3.4.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -20,13 +20,13 @@
 
     <modules>
         <module>libs</module>
-        <module>services/api-gateway</module>
-        <module>services/auth-service</module>
+        <!-- <module>services/api-gateway</module> -->
+        <!-- <module>services/auth-service</module> -->
         <module>services/financial-service</module>
         <module>services/inventory-service</module>
         <module>services/lead-service</module>
-        <module>services/notification-service</module>
-        <module>services/web-bff</module>
+        <!-- <module>services/notification-service</module> -->
+        <!-- <module>services/web-bff</module> -->
     </modules>
 
     <properties>
@@ -56,6 +56,14 @@
 
             <!-- Internal Modules -->
             <!-- Add internal libs/shared-kernel here if created later -->
+
+
+            <!-- Security Overrides -->
+            <dependency>
+                <groupId>org.apache.tika</groupId>
+                <artifactId>tika-core</artifactId>
+                <version>3.0.0</version>
+            </dependency>
 
             <!-- Third Party Libs -->
             <dependency>

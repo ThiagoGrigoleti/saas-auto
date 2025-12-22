@@ -1,7 +1,5 @@
 package com.vehicledealer.inventory.features.vehicle;
 
-import com.vehicledealer.inventory.features.vehicle.VehicleRequestDTO;
-import com.vehicledealer.inventory.features.vehicle.VehicleResponseDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

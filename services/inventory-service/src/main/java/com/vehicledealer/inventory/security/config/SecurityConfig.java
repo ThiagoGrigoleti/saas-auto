@@ -2,7 +2,7 @@ package com.vehicledealer.inventory.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
+
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -10,8 +10,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import com.vehicledealer.commonsecurity.JwtAuthenticationFilter;
-import com.vehicledealer.commonsecurity.JwtSecurityConfig;
 import com.vehicledealer.inventory.security.ratelimit.RateLimitingFilter;
 import com.vehicledealer.inventory.security.tenant.TenantFilter;
 
@@ -21,11 +19,9 @@ import lombok.RequiredArgsConstructor;
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 @RequiredArgsConstructor
-@Import(JwtSecurityConfig.class)
 
 public class SecurityConfig {
 
-        private final JwtAuthenticationFilter jwtAuthenticationFilter;
         private final TenantFilter tenantFilter;
         private final RateLimitingFilter rateLimitingFilter;
 
@@ -40,16 +36,16 @@ public class SecurityConfig {
                                                 .accessDeniedHandler(new CustomAccessDeniedHandler()))
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-
                                                 .requestMatchers("/actuator/**").hasRole("ADMIN")
-
                                                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll()
                                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                                                 .anyRequest().authenticated())
-
+                                .oauth2ResourceServer(oauth2 -> oauth2
+                                                .jwt(jwt -> jwt.jwtAuthenticationConverter(
+                                                                new com.vehicledealer.commonsecurity.JwtTenantConverter())))
                                 .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class)
-                                .addFilterAfter(tenantFilter, RateLimitingFilter.class)
-                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                                .addFilterAfter(tenantFilter,
+                                                com.vehicledealer.inventory.security.ratelimit.RateLimitingFilter.class)
                                 .build();
         }
 }

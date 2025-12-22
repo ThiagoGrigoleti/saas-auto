@@ -7,11 +7,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
-import java.util.Collection;
-import java.util.Collections;
 import org.springframework.lang.NonNull;
-
-import java.util.Optional;
 
 /**
  * Extracts Tenant ID from JWT Claims and populates TenantContext.
