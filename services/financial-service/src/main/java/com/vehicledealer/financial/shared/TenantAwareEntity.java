@@ -9,6 +9,7 @@ import lombok.Setter;
 import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.FilterDef;
 import org.hibernate.annotations.ParamDef;
+import com.vehicledealer.core.context.TenantContext;
 
 @Getter
 @Setter

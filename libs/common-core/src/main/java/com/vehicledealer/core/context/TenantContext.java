@@ -1,4 +1,4 @@
-package com.vehicledealer.financial.shared;
+package com.vehicledealer.core.context;
 
 public class TenantContext {
     private static final ThreadLocal<String> CURRENT_TENANT = new ThreadLocal<>();

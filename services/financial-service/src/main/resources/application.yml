@@ -26,3 +26,16 @@ spring:
           max-active: 50
           max-idle: 10
           min-idle: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0

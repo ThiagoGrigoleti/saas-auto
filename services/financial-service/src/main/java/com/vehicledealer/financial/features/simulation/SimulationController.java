@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import com.vehicledealer.core.context.TenantContext;
 
 @RestController
 @RequestMapping("/api/finance/simulation")
@@ -31,9 +32,12 @@ public class SimulationController {
 
     @PostMapping
     public ResponseEntity<List<SimulationResult>> simulate(
-            @RequestHeader("X-Tenant-ID") String tenantId,
             @Valid @RequestBody SimulationRequest request) {
         
+        String tenantId = TenantContext.getTenantId();
+        // Fallback for dev/test if context is empty (optional, but good for safety)
+        if (tenantId == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Tenant ID missing from Token");
+
         Bucket bucket = resolveBucket(tenantId);
         if (bucket.tryConsume(1)) {
             return ResponseEntity.ok(simulationService.simulate(request, tenantId));
