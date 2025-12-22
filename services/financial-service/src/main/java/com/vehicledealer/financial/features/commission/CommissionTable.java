@@ -45,6 +45,9 @@ public class CommissionTable extends TenantAwareEntity {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "default_bank_fee", precision = 10, scale = 2)
+    private java.math.BigDecimal defaultBankFee = java.math.BigDecimal.ZERO;
+
     @OneToMany(mappedBy = "commissionTable", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<CommissionCoefficient> coefficients = new ArrayList<>();
 

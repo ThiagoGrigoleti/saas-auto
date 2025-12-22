@@ -36,4 +36,11 @@ public class CommissionCoefficient extends AbstractEntity {
     @NotNull
     @Column(name = "coefficient", nullable = false, precision = 10, scale = 6)
     private BigDecimal coefficient;
+
+    /**
+     * Stored as 0.01567800
+     * Precision: 10, Scale: 8
+     */
+    @Column(name = "client_factor", precision = 10, scale = 8)
+    private BigDecimal clientFactor = BigDecimal.ZERO;
 }

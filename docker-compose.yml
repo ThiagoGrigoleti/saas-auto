@@ -22,6 +22,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: nova_redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redis123}
     ports:
       - "6379:6379"
     volumes:

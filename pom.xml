@@ -20,8 +20,13 @@
 
     <modules>
         <module>libs</module>
-        <module>services</module>
+        <module>services/api-gateway</module>
+        <module>services/auth-service</module>
         <module>services/financial-service</module>
+        <module>services/inventory-service</module>
+        <module>services/lead-service</module>
+        <module>services/notification-service</module>
+        <module>services/web-bff</module>
     </modules>
 
     <properties>
@@ -84,6 +89,18 @@
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-jackson</artifactId>
                 <version>${jjwt.version}</version>
+            </dependency>
+            
+            <!-- Rate Limiting -->
+            <dependency>
+                <groupId>com.github.vladimir-bukhtoyarov</groupId>
+                <artifactId>bucket4j-core</artifactId>
+                <version>7.6.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.vladimir-bukhtoyarov</groupId>
+                <artifactId>bucket4j-redis</artifactId>
+                <version>7.6.0</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

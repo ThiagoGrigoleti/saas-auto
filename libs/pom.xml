@@ -9,12 +9,12 @@
     <artifactId>libs</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <!-- <module>common-core</module> -->
+        <module>common-core</module>
         <module>common-security</module>
-        <!-- <module>common-database</module> -->
-        <!-- <module>common-messaging</module> -->
-        <!-- <module>common-logging</module> -->
-        <!-- <module>common-cache</module> -->
-        <!-- <module>common-monitoring</module> -->
+        <module>common-database</module>
+        <module>common-messaging</module>
+        <module>common-logging</module>
+        <module>common-cache</module>
+        <module>common-monitoring</module>
     </modules>
 </project>
