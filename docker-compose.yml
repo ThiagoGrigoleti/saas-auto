@@ -51,24 +51,58 @@ services:
       interval: 10s
       timeout: 10s
       retries: 5
+    networks:
+      - saas-network
 
+  # O Novo Gateway (Porta de Entrada)
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080" # A única porta exposta publicamente
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - inventory-service
+      - financial-service
+    networks:
+      - saas-network
+
+  # O Serviço de Estoque
+  inventory-service:
+    build: ./services/inventory-service
+    container_name: inventory-service
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/inventory_db
+      - SPRING_DATASOURCE_USERNAME=${DB_USER:-postgres}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-postgres}
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - postgres
+    networks:
+      - saas-network
+
+  # O Serviço Financeiro (Já estava lá, mas confira a rede)
   financial-service:
     build: ./services/financial-service
-    container_name: nova_financial
-    ports:
-      - "8082:8080"
+    container_name: financial-service
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/saas_auto
-      SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
-      SPRING_RABBITMQ_HOST: rabbitmq
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/saas_auto
+      - SPRING_DATASOURCE_USERNAME=${DB_USER:-postgres}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-postgres}
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_REDIS_HOST=redis
+      - SPRING_PROFILES_ACTIVE=docker
     depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      - postgres
+      - redis
+      - rabbitmq
     networks:
-      - default
+      - saas-network
+
+networks:
+  saas-network:
+    driver: bridge
 
 volumes:
   postgres_data:

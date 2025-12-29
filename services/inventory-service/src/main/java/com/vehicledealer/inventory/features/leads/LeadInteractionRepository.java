@@ -12,11 +12,13 @@ import java.util.UUID;
 @Repository
 public interface LeadInteractionRepository extends JpaRepository<LeadInteraction, UUID> {
 
-    @Query("SELECT i FROM LeadInteraction i WHERE i.lead.id = :leadId AND i.createdAt > :windowStart")
-    List<LeadInteraction> findRecentInteractions(@Param("leadId") UUID leadId,
-            @Param("windowStart") LocalDateTime windowStart);
+        @Query("SELECT i FROM LeadInteraction i WHERE i.lead.id = :leadId AND i.createdAt > :windowStart")
+        List<LeadInteraction> findRecentInteractions(@Param("leadId") UUID leadId,
+                        @Param("windowStart") LocalDateTime windowStart);
 
-    // Para debounce: busca interações recentes desse tipo para checagem em memória
-    List<LeadInteraction> findByLeadIdAndTypeAndCreatedAtAfter(UUID leadId, LeadInteraction.InteractionType type,
-            LocalDateTime since);
+        // Para debounce: busca interações recentes desse tipo para checagem em memória
+        List<LeadInteraction> findByLeadIdAndTypeAndCreatedAtAfter(UUID leadId, LeadInteraction.InteractionType type,
+                        LocalDateTime since);
+
+        void deleteByCreatedAtBefore(LocalDateTime date);
 }

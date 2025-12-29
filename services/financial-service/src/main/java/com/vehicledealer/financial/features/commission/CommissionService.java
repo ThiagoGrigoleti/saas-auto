@@ -2,7 +2,7 @@ package com.vehicledealer.financial.features.commission;
 
 import com.vehicledealer.financial.features.bank.Bank;
 import com.vehicledealer.financial.features.bank.BankRepository;
-import com.vehicledealer.financial.shared.TenantContext;
+import com.vehicledealer.core.context.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class SanitizationService {
 
-    // Allow common block elements and strict formatting but NO SCRIPTS
     private final PolicyFactory policy = Sanitizers.FORMATTING.and(Sanitizers.BLOCKS).and(Sanitizers.LINKS);
 
     public String sanitize(String input) {
@@ -21,7 +20,6 @@ public class SanitizationService {
         if (input == null) {
             return null;
         }
-        // Removes ALL HTML tags
         return input.replaceAll("<[^>]*>", "");
     }
 }

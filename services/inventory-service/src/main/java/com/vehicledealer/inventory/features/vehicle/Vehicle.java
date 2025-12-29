@@ -60,37 +60,34 @@ public class Vehicle {
     private BigDecimal price;
 
     @Column(name = "acquisition_cost")
-    private BigDecimal acquisitionCost; // Custo de Compra
+    private BigDecimal acquisitionCost;
 
     @Column(name = "estimated_recon_cost")
-    private BigDecimal estimatedReconCost; // Orçamento de Preparação
+    private BigDecimal estimatedReconCost;
 
     @Column(name = "real_recon_cost")
-    private BigDecimal realReconCost; // Custo Real de Preparação (Feed da Preparação)
+    private BigDecimal realReconCost;
 
     @Column(name = "acquisition_date")
-    private LocalDate acquisitionDate; // "Início do Risco" - Cronômetro de Custo de Estoque
+    private LocalDate acquisitionDate;
 
     @Column(name = "target_sale_date")
-    private LocalDate targetSaleDate; // Meta de Velocidade (ex: Aquisição + 45 dias)
-
-    // --- Inteligência de Mercado (Gestão de Variáveis) ---
+    private LocalDate targetSaleDate;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "inventory_classification")
-    private InventoryClassification classification; // PLATINUM, GOLD, SILVER, BRONZE
+    private InventoryClassification classification;
 
     @Column(name = "market_days_supply")
-    private Integer marketDaysSupply; // MDS (ex: 40 dias)
+    private Integer marketDaysSupply;
 
     @Column(name = "market_average_price")
-    private BigDecimal marketAveragePrice; // Contexto para precificação
+    private BigDecimal marketAveragePrice;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private VehicleStatus status;
 
-    // --- Integração ---
     @Type(JsonType.class)
     @Column(columnDefinition = "jsonb")
     @Builder.Default
@@ -111,10 +108,10 @@ public class Vehicle {
     }
 
     public enum InventoryClassification {
-        PLATINUM, // Alta Demanda, Alto Lucro (Manter Preço)
-        GOLD, // Equilibrado
-        SILVER, // Volume
-        BRONZE, // Problemático (Sair rápido)
-        SCRAP // Atacado/Leilão
+        PLATINUM,
+        GOLD,
+        SILVER,
+        BRONZE,
+        SCRAP
     }
 }

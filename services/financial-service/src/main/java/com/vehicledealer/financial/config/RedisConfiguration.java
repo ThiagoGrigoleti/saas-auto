@@ -39,7 +39,6 @@ public class RedisConfiguration implements CachingConfigurer {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
 
-        // JSON Serializer with Type Info (Critical for polymorph or generic lists)
         GenericJackson2JsonRedisSerializer jsonSerializer = createJsonSerializer();
 
         template.setKeySerializer(new StringRedisSerializer());
@@ -53,7 +52,7 @@ public class RedisConfiguration implements CachingConfigurer {
     @Bean
     public RedisCacheConfiguration cacheConfiguration() {
         return RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofHours(1)) // 1 Hour Default TTL
+                .entryTtl(Duration.ofHours(1))
                 .disableCachingNullValues()
                 .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(createJsonSerializer()));
@@ -61,16 +60,7 @@ public class RedisConfiguration implements CachingConfigurer {
 
     @Bean
     public ProxyManager<String> proxyManager(RedisConnectionFactory connectionFactory) {
-        // Unwrapping Lettuce connection to use with Bucket4j
         if (connectionFactory instanceof LettuceConnectionFactory lettuceFactory) {
-            // NOTE: In a real Prod env, you might need a dedicated RedisClient bean. 
-            // For MVP within Spring Context, we assume standard setup. 
-            // Better approach: Let Bucket4j manage its own simple connection or reuse if possible.
-            // Simplified: LettuceBasedProxyManager.builderFor(redisClient)...
-            
-            // To avoid complex Lettuce unwrapping hacks, we'll cast if possible or use a safer construct.
-            // However, Bucket4j-Redis requires specific Lettuce/Jedis objects.
-            // A robust way safely gets the resource.
             return LettuceBasedProxyManager.builderFor((io.lettuce.core.AbstractRedisClient) ((io.lettuce.core.RedisClient) ((org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory)connectionFactory).getNativeClient()))
                 .withExpirationStrategy(ExpirationAfterWriteStrategy.basedOnTimeForRefillingBucketUpToMax(Duration.ofMinutes(2)))
                 .build();
@@ -80,8 +70,7 @@ public class RedisConfiguration implements CachingConfigurer {
 
     private GenericJackson2JsonRedisSerializer createJsonSerializer() {
         ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule()); // Handle LocalDate/LocalDateTime
-        // Activate Default Typing to store class info (e.g. for Lists)
+        mapper.registerModule(new JavaTimeModule());
         mapper.activateDefaultTyping(
                 LaissezFaireSubTypeValidator.instance,
                 ObjectMapper.DefaultTyping.NON_FINAL,
@@ -99,7 +88,6 @@ public class RedisConfiguration implements CachingConfigurer {
             @Override
             public void handleCacheGetError(RuntimeException exception, Cache cache, Object key) {
                 log.error("Redis DOWN - Get Error - Key: {} - Error: {}", key, exception.getMessage());
-                // Do not throw exception. Treating as Cache Miss -> Goes to DB.
             }
 
             @Override

@@ -19,13 +19,11 @@ public class JwtTenantConverter implements Converter<Jwt, AbstractAuthentication
 
     @Override
     public AbstractAuthenticationToken convert(@NonNull Jwt jwt) {
-        // 1. Extract and Inject Tenant ID
         String tenantId = jwt.getClaimAsString("tenant_id");
         if (tenantId != null) {
             TenantContext.setTenantId(tenantId);
         }
 
-        // 2. Extract Authorities (Roles/Scopes)
         return new JwtAuthenticationToken(jwt, defaultAuthoritiesConverter.convert(jwt));
     }
 }

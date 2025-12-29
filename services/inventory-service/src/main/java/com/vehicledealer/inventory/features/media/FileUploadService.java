@@ -15,25 +15,17 @@ public class FileUploadService {
 
     public String uploadFile(MultipartFile file) {
         try {
-            // 1. Validate File Empty
             if (file.isEmpty()) {
                 throw new IllegalArgumentException("File is empty");
             }
 
-            // 2. Validate MIME Type (Magic Numbers)
             String detectedType = detectMimeType(file.getInputStream());
             if (!isValidImage(detectedType)) {
                 throw new SecurityException("Invalid file type: " + detectedType);
             }
 
-            // 3. Generate Secure Name
             String extension = getExtension(detectedType);
             String secureName = UUID.randomUUID().toString() + "." + extension;
-
-            // 4. Upload (Simulated S3)
-            // In real scenario: s3Client.putObject(bucket, secureName,
-            // file.getInputStream(), metadata);
-            // return s3Url + "/" + secureName;
 
             return "https://s3.novamotors.com/uploads/" + secureName;
 

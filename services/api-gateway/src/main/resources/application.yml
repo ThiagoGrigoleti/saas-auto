@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # Configuração Global de CORS (Para o Next.js não tomar bloqueio)
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:3000"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+
+      # As Rotas de Tráfego
+      routes:
+        # Rota de Estoque (Inventory)
+        - id: inventory-service
+          uri: http://inventory-service:8081 # Nome do container no Docker
+          predicates:
+            - Path=/api/inventory/**
+          filters:
+            - StripPrefix=1 # Transforma /api/inventory/x em /x
+
+        # Rota Financeira (Financial)
+        - id: financial-service
+          uri: http://financial-service:8082
+          predicates:
+            - Path=/api/finance/**
+          filters:
+            - StripPrefix=1
+
+        # Rota de Autenticação (Auth)
+        - id: auth-service
+          uri: http://auth-service:8088
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

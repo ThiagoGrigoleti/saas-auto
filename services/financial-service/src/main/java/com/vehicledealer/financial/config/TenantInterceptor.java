@@ -1,6 +1,6 @@
 package com.vehicledealer.financial.config;
 
-import com.vehicledealer.financial.shared.TenantContext;
+import com.vehicledealer.core.context.TenantContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;

@@ -6,6 +6,7 @@ import com.vehicledealer.inventory.features.leads.LeadInteraction.InteractionTyp
 import com.vehicledealer.inventory.features.leads.LeadInteractionRepository;
 import com.vehicledealer.inventory.features.leads.LeadRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class LeadScoringService {
 
     private final LeadInteractionRepository interactionRepository;
@@ -142,9 +144,11 @@ public class LeadScoringService {
         }
     }
 
-    @Scheduled(cron = "0 0 3 * * SUN")
+    @Scheduled(cron = "0 0 2 * * *")
     @Transactional
     public void cleanupOldInteractions() {
-        System.out.println("Running interaction cleanup job...");
+        log.info("Running interaction cleanup job...");
+        interactionRepository.deleteByCreatedAtBefore(LocalDateTime.now().minusDays(90));
+        log.info("Interaction cleanup job finished.");
     }
 }

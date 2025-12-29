@@ -42,7 +42,7 @@ public class SimulationService {
             List<SimulationResult> allResults = futures.stream()
                     .map(CompletableFuture::join)
                     .flatMap(List::stream)
-                    .filter(this::isValidResult) // Zero Filter
+                    .filter(this::isValidResult)
                     .collect(Collectors.toList());
 
             applyRanking(allResults);

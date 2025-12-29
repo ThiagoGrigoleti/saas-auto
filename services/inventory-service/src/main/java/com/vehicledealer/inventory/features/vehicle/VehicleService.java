@@ -5,10 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.List;
-
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,10 +30,23 @@ public class VehicleService {
     }
 
     @Transactional(readOnly = true)
-    public List<VehicleResponseDTO> getAllVehicles() {
-        return vehicleRepository.findAll().stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
+    public org.springframework.data.domain.Page<VehicleResponseDTO> getAllVehicles(VehicleFilterDTO filter,
+            org.springframework.data.domain.Pageable pageable) {
+        org.springframework.data.jpa.domain.Specification<Vehicle> spec = org.springframework.data.jpa.domain.Specification
+                .where(null);
+
+        if (filter.getMinPrice() != null || filter.getMaxPrice() != null) {
+            spec = spec.and(VehicleSpecification.filterByPriceRange(filter.getMinPrice(), filter.getMaxPrice()));
+        }
+        if (filter.getStatus() != null) {
+            spec = spec.and(VehicleSpecification.filterByStatus(filter.getStatus()));
+        }
+        if (filter.getClassification() != null) {
+            spec = spec.and(VehicleSpecification.filterByClassification(filter.getClassification()));
+        }
+
+        return vehicleRepository.findAll(spec, pageable)
+                .map(this::mapToDTO);
     }
 
     @Transactional(readOnly = true)
