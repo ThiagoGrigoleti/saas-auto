@@ -50,3 +50,18 @@ evolution:
     url: ${EVOLUTION_API_URL:http://localhost:8080}
     instance: ${EVOLUTION_INSTANCE:novamotors_main}
     apikey: ${EVOLUTION_APIKEY:CHANGE_ME}
+
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+integration:
+  chaves-na-mao:
+    url: ${CHAVES_NA_MAO_URL:https://api.chavesnamao.com.br/v1}
+    token: ${CHAVES_NA_MAO_TOKEN:TODO_TOKEN_MOCK}
+    rate-limit:
+      capacity: 10
+      refill-seconds: 10
