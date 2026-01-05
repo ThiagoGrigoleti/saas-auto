@@ -31,7 +31,25 @@ Thumbs.db
 # IDE
 .vscode/settings.local.json
 .idea/
+*.iml
+.eclipse/
+.classpath
+.project
+.settings/
 
 # Temporary files
 *.tmp
 *.temp
+
+# Java / Maven
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Project Specific
+# Project Specific
+tools/
+*.zip

@@ -1,0 +1,29 @@
+package com.vehicledealer.commonsecurity;
+
+import com.vehicledealer.core.context.TenantContext;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+
+import org.springframework.lang.NonNull;
+
+/**
+ * Extracts Tenant ID from JWT Claims and populates TenantContext.
+ * Also delegates authority extraction to default converter.
+ */
+public class JwtTenantConverter implements Converter<Jwt, AbstractAuthenticationToken> {
+
+    private final JwtGrantedAuthoritiesConverter defaultAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
+
+    @Override
+    public AbstractAuthenticationToken convert(@NonNull Jwt jwt) {
+        String tenantId = jwt.getClaimAsString("tenant_id");
+        if (tenantId != null) {
+            TenantContext.setTenantId(tenantId);
+        }
+
+        return new JwtAuthenticationToken(jwt, defaultAuthoritiesConverter.convert(jwt));
+    }
+}
