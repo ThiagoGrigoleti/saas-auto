@@ -9,8 +9,10 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 
 @Component
+@Slf4j
 public class TenantFilter extends OncePerRequestFilter {
 
     private static final String TENANT_HEADER = "X-Tenant-ID";
@@ -24,6 +26,7 @@ public class TenantFilter extends OncePerRequestFilter {
         if (tenantId != null && !tenantId.isBlank()) {
             TenantContext.setTenantId(tenantId);
         } else {
+            log.warn("⚠️ Requisição recebida sem Tenant ID no header!");
         }
 
         try {

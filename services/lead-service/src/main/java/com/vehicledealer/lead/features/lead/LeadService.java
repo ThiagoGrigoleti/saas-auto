@@ -137,8 +137,7 @@ public class LeadService {
 
     @Transactional(readOnly = true)
     public List<LeadResponseDTO> getPendingFollowUps(String assignedToId, String tenantId) {
-
-
+        // TODO: Implementar lógica de busca de follow-ups pendentes no banco
         return List.of(); 
     }
 
