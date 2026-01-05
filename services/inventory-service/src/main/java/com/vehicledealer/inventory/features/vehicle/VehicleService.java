@@ -7,12 +7,20 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.vehicledealer.inventory.config.RabbitMQConfig;
+import com.vehicledealer.inventory.features.integration.domain.enums.IntegrationPortal;
+import com.vehicledealer.inventory.features.integration.messaging.IntegrationMessage;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
+    private final RabbitTemplate rabbitTemplate;
 
     public VehicleResponseDTO createVehicle(VehicleRequestDTO dto) {
         if (vehicleRepository.existsByPlate(dto.getPlate())) {
@@ -26,6 +34,9 @@ public class VehicleService {
         vehicle.setStatus(Vehicle.VehicleStatus.AVAILABLE);
 
         Vehicle savedVehicle = vehicleRepository.save(vehicle);
+
+        notifyIntegrations(savedVehicle);
+
         return mapToDTO(savedVehicle);
     }
 
@@ -86,7 +97,9 @@ public class VehicleService {
             vehicle.setIntegrationData(dto.getIntegrationData());
         }
 
-        return mapToDTO(vehicleRepository.save(vehicle));
+        Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        notifyIntegrations(savedVehicle);
+        return mapToDTO(savedVehicle);
     }
 
     public void deleteVehicle(UUID id) {
@@ -158,5 +171,18 @@ public class VehicleService {
                 .createdAt(vehicle.getCreatedAt())
                 .updatedAt(vehicle.getUpdatedAt())
                 .build();
+    }
+
+    private void notifyIntegrations(Vehicle vehicle) {
+        try {
+            // Por padrão, vamos integrar com CHAVES_NA_MAO ao criar/atualizar
+            var message = new IntegrationMessage(vehicle.getId(), IntegrationPortal.CHAVES_NA_MAO);
+
+            rabbitTemplate.convertAndSend(RabbitMQConfig.QUEUE_PUBLISH, message);
+
+            log.info("Evento de integracao disparado para o veiculo: {}", vehicle.getId());
+        } catch (Exception e) {
+            log.error("Falha ao enviar evento de integracao (o veiculo foi salvo): {}", e.getMessage());
+        }
     }
 }
