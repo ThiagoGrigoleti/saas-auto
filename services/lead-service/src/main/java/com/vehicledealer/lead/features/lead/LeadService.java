@@ -33,9 +33,6 @@ public class LeadService {
     public LeadResponseDTO createLead(LeadRequestDTO request, String tenantId) {
         Lead lead = request.toEntity(tenantId);
 
-        lead.setTenantId(tenantId);
-        
-
         lead.setScore(calculateInitialScore(lead));
         
         Lead saved = leadRepository.save(lead);

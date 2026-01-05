@@ -1,6 +1,6 @@
 package com.vehicledealer.financial.config;
 
-import com.vehicledealer.financial.shared.TenantContext;
+import com.vehicledealer.core.context.TenantContext;
 import jakarta.persistence.EntityManager;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;

@@ -63,7 +63,6 @@ public class SimulationService {
             table.getCoefficients().stream()
                     .filter(c -> c.getTermMonths().equals(term))
                     .findFirst()
-                    .findFirst()
                     .ifPresent(coef -> {
                         BigDecimal installment = baseForInstallment.multiply(coef.getClientFactor() != null ? coef.getClientFactor() : BigDecimal.ZERO)
                                 .setScale(2, RoundingMode.HALF_EVEN);

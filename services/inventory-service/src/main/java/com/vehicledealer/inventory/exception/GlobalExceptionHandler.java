@@ -47,7 +47,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         problemDetail.setType(URI.create("urn:problem-type:internal-server-error"));
         problemDetail.setTitle("Internal Server Error");
-        problemDetail.setTitle("Internal Server Error");
         problemDetail.setProperty("timestamp", Instant.now());
 
         return problemDetail;
