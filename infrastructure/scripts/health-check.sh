@@ -4,6 +4,11 @@ set -euo pipefail
 echo "🔍 SaaS Auto Health Check"
 echo "========================"
 
+# Initialize status flags
+API_HEALTHY=true
+DB_HEALTHY=true
+REDIS_HEALTHY=true
+
 # Check API
 echo -n "API Health: "
 if curl -sf http://localhost:3000/health > /dev/null; then
@@ -21,6 +26,7 @@ if docker-compose exec -T postgres pg_isready -U postgres > /dev/null 2>&1; then
     echo "✅ Connected"
 else
     echo "❌ Connection failed"
+    DB_HEALTHY=false
 fi
 
 # Check Redis
@@ -29,6 +35,7 @@ if docker-compose exec -T redis redis-cli ping > /dev/null 2>&1; then
     echo "✅ Connected"
 else
     echo "❌ Connection failed"
+    REDIS_HEALTHY=false
 fi
 
 # Check logs for errors
@@ -55,3 +62,14 @@ echo "  API: http://localhost:3000"
 echo "  Docs: http://localhost:3000/api-docs"
 echo "  Metrics: http://localhost:3000/metrics"
 echo "  Logs: make dev-logs"
+
+# Exit with error if any health check failed
+if [ "$API_HEALTHY" = false ] || [ "$DB_HEALTHY" = false ] || [ "$REDIS_HEALTHY" = false ]; then
+    echo ""
+    echo "❌ Health check failed"
+    exit 1
+fi
+
+echo ""
+echo "✅ All systems healthy"
+exit 0
