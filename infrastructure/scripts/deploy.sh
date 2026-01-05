@@ -12,8 +12,10 @@ if [ ! -f ".env" ]; then
     exit 1
 fi
 
-# Load environment variables
-export $(cat .env | xargs)
+# Load environment variables safely
+set -a
+source .env
+set +a
 
 # Build images
 echo "📦 Building Docker images..."
