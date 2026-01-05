@@ -44,6 +44,7 @@ module "rds" {
   project_name = var.project_name
   environment  = var.environment
   vpc_id       = module.vpc.vpc_id
+  vpc_cidr     = var.vpc_cidr
   subnet_ids   = module.vpc.private_subnet_ids
   
   db_name     = var.db_name
@@ -58,6 +59,7 @@ module "ecs" {
   project_name = var.project_name
   environment  = var.environment
   vpc_id       = module.vpc.vpc_id
+  vpc_cidr     = var.vpc_cidr
   subnet_ids   = module.vpc.private_subnet_ids
   
   depends_on = [module.vpc, module.rds]

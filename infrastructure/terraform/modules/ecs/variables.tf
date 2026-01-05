@@ -13,6 +13,11 @@ variable "vpc_id" {
   type        = string
 }
 
+variable "vpc_cidr" {
+  description = "VPC CIDR block for security group rules"
+  type        = string
+}
+
 variable "subnet_ids" {
   description = "Subnet IDs for ECS tasks"
   type        = list(string)

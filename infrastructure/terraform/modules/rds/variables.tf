@@ -13,6 +13,11 @@ variable "vpc_id" {
   type        = string
 }
 
+variable "vpc_cidr" {
+  description = "VPC CIDR block for security group rules"
+  type        = string
+}
+
 variable "subnet_ids" {
   description = "Subnet IDs for RDS"
   type        = list(string)
@@ -44,4 +49,10 @@ variable "allocated_storage" {
   description = "Allocated storage in GB"
   type        = number
   default     = 20
+}
+
+variable "engine_version" {
+  description = "PostgreSQL engine version"
+  type        = string
+  default     = "15.4"
 }
