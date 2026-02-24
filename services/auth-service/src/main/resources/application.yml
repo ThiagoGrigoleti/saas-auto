@@ -13,12 +13,18 @@ spring:
   
   jpa:
     hibernate:
-      ddl-auto: update # Cria a tabela users automaticamente ao rodar
+      ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     show-sql: true
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
 
 # Logging para debugarmos o OAuth depois
 logging:
