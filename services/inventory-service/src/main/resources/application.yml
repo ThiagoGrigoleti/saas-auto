@@ -19,6 +19,11 @@ spring:
     open-in-view: false
   flyway:
     baseline-on-migrate: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
 
 server:
   port: 8081
@@ -34,10 +39,9 @@ management:
     prometheus:
       enabled: true
 
-
 logging:
   level:
-    com.vehicledealer: DEBUG
+    com.vehicledealer: INFO
     org.springframework.web: INFO
     org.hibernate.SQL: INFO
 
@@ -50,13 +54,6 @@ evolution:
     url: ${EVOLUTION_API_URL:http://localhost:8080}
     instance: ${EVOLUTION_INSTANCE:novamotors_main}
     apikey: ${EVOLUTION_APIKEY:CHANGE_ME}
-
-spring:
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:guest}
-    password: ${RABBITMQ_PASSWORD:guest}
 
 integration:
   chaves-na-mao:
