@@ -6,7 +6,6 @@ spring:
     name: api-gateway
   cloud:
     gateway:
-      # Configuração Global de CORS (Para o Next.js não tomar bloqueio)
       globalcors:
         cors-configurations:
           '[/**]':
@@ -15,17 +14,14 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
 
-      # As Rotas de Tráfego
       routes:
-        # Rota de Estoque (Inventory)
         - id: inventory-service
-          uri: http://inventory-service:8081 # Nome do container no Docker
+          uri: http://inventory-service:8081
           predicates:
             - Path=/api/inventory/**
           filters:
-            - StripPrefix=1 # Transforma /api/inventory/x em /x
+            - StripPrefix=1
 
-        # Rota Financeira (Financial)
         - id: financial-service
           uri: http://financial-service:8082
           predicates:
@@ -33,7 +29,6 @@ spring:
           filters:
             - StripPrefix=1
 
-        # Rota de Autenticação (Auth)
         - id: auth-service
           uri: http://auth-service:8088
           predicates:
