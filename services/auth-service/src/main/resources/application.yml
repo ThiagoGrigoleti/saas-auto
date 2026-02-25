@@ -30,3 +30,14 @@ logging:
   level:
     org.springframework.security: INFO
     org.flywaydb: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
