@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "users") // 'user' é palavra reservada no Postgres, use plural
+@Table(name = "users")
 @Data
 @Builder
 @NoArgsConstructor
@@ -26,13 +26,13 @@ public class User {
     private String email;
 
     @Column(nullable = false)
-    private String password; // Hash BCrypt
+    private String password;
 
     @Column(nullable = false)
-    private String role; // Ex: ROLE_ADMIN, ROLE_DEALER
+    private String role;
 
     @Column(name = "tenant_id", nullable = false)
-    private String tenantId; // Vincula o usuário à concessionária
+    private String tenantId;
 
     @Builder.Default
     private boolean enabled = true;

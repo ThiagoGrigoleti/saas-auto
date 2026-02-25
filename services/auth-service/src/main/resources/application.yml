@@ -4,21 +4,21 @@ server:
 spring:
   application:
     name: auth-service
-  
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/saas_db
-    username: saas_user
-    password: saas_password
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:saas_auto}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
-  
+
   jpa:
     hibernate:
       ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-    show-sql: true
+        format_sql: false
+    show-sql: false
     open-in-view: false
 
   flyway:
@@ -26,7 +26,7 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
-# Logging para debugarmos o OAuth depois
 logging:
   level:
-    org.springframework.security: DEBUG
+    org.springframework.security: INFO
+    org.flywaydb: INFO

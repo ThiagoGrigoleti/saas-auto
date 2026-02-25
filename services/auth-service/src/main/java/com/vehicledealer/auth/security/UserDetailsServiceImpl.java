@@ -19,10 +19,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return userRepository.findByEmail(email)
                 .map(user -> User.builder()
                         .username(user.getEmail())
-                        .password(user.getPassword()) // O Spring vai checar o hash depois
-                        .roles(user.getRole()) // Ex: "ADMIN" vira "ROLE_ADMIN"
+                        .password(user.getPassword())
+                        .roles(user.getRole())
                         .disabled(!user.isEnabled())
                         .build())
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario nao encontrado: " + email));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
     }
 }

@@ -1,6 +1,3 @@
--- Spring Authorization Server - Official JDBC Schema (Adapted for PostgreSQL)
--- Source: https://github.com/spring-projects/spring-authorization-server
-
 CREATE TABLE IF NOT EXISTS oauth2_registered_client (
     id VARCHAR(100) NOT NULL,
     client_id VARCHAR(100) NOT NULL,

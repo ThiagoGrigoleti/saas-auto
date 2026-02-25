@@ -1,5 +1,3 @@
--- Seed: Admin User (password = 'admin123' hashed with BCrypt)
--- To generate a new hash: new BCryptPasswordEncoder().encode("admin123")
 INSERT INTO users (id, email, password, role, tenant_id, enabled, created_at, updated_at)
 VALUES (
     'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
@@ -13,8 +11,6 @@ VALUES (
 )
 ON CONFLICT (email) DO NOTHING;
 
--- Seed: OAuth2 Registered Client (vehicle-dealer-client)
--- client_secret = 'secret' encoded with {noop} (for dev); swap with BCrypt in prod profile
 INSERT INTO oauth2_registered_client (
     id, client_id, client_id_issued_at, client_secret, client_name,
     client_authentication_methods, authorization_grant_types,
