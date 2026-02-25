@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -181,7 +180,7 @@ public class LeadService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> getLeadHistory(String id, String tenantId) {
-        Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
+        leadRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
 
         return Map.of("leadId", id, "history", "Not implemented yet");
