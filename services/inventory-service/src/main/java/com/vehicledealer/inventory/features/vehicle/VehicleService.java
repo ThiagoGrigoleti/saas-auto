@@ -1,17 +1,21 @@
 package com.vehicledealer.inventory.features.vehicle;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vehicledealer.inventory.features.integration.domain.enums.IntegrationPortal;
+import com.vehicledealer.inventory.features.integration.messaging.IntegrationMessage;
+import com.vehicledealer.inventory.features.outbox.OutboxEvent;
+import com.vehicledealer.inventory.features.outbox.OutboxRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.UUID;
-
-import com.vehicledealer.inventory.config.RabbitMQConfig;
-import com.vehicledealer.inventory.features.integration.domain.enums.IntegrationPortal;
-import com.vehicledealer.inventory.features.integration.messaging.IntegrationMessage;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 @Service
 @RequiredArgsConstructor
@@ -20,7 +24,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
-    private final RabbitTemplate rabbitTemplate;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
 
     public VehicleResponseDTO createVehicle(VehicleRequestDTO dto) {
         if (vehicleRepository.existsByPlate(dto.getPlate())) {
@@ -41,10 +46,8 @@ public class VehicleService {
     }
 
     @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<VehicleResponseDTO> getAllVehicles(VehicleFilterDTO filter,
-            org.springframework.data.domain.Pageable pageable) {
-        org.springframework.data.jpa.domain.Specification<Vehicle> spec = org.springframework.data.jpa.domain.Specification
-                .where(null);
+    public Page<VehicleResponseDTO> getAllVehicles(VehicleFilterDTO filter, Pageable pageable) {
+        Specification<Vehicle> spec = Specification.where(null);
 
         if (filter.getMinPrice() != null || filter.getMaxPrice() != null) {
             spec = spec.and(VehicleSpecification.filterByPriceRange(filter.getMinPrice(), filter.getMaxPrice()));
@@ -174,15 +177,19 @@ public class VehicleService {
     }
 
     private void notifyIntegrations(Vehicle vehicle) {
+        IntegrationMessage message = new IntegrationMessage(vehicle.getId(), IntegrationPortal.CHAVES_NA_MAO);
+
         try {
-            // Por padrão, vamos integrar com CHAVES_NA_MAO ao criar/atualizar
-            var message = new IntegrationMessage(vehicle.getId(), IntegrationPortal.CHAVES_NA_MAO);
+            OutboxEvent event = OutboxEvent.builder()
+                    .aggregateId(vehicle.getId())
+                    .aggregateType("VEHICLE")
+                    .payload(objectMapper.writeValueAsString(message))
+                    .build();
 
-            rabbitTemplate.convertAndSend(RabbitMQConfig.QUEUE_PUBLISH, message);
-
-            log.info("Evento de integracao disparado para o veiculo: {}", vehicle.getId());
-        } catch (Exception e) {
-            log.error("Falha ao enviar evento de integracao (o veiculo foi salvo): {}", e.getMessage());
+            outboxRepository.save(event);
+            log.info("Outbox event created for vehicle: {}", vehicle.getId());
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Failed to serialize integration message", e);
         }
     }
 }
