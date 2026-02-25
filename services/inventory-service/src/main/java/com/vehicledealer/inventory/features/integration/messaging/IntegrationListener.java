@@ -1,7 +1,7 @@
 package com.vehicledealer.inventory.features.integration.messaging;
 
 import com.vehicledealer.inventory.config.RabbitMQConfig;
-import com.vehicledealer.inventory.features.integration.messaging.IntegrationMessage;
+import com.vehicledealer.inventory.features.integration.domain.enums.IntegrationPortal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -12,12 +12,14 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class IntegrationListener {
 
+    private final ChavesNaMaoPublisher chavesNaMaoPublisher;
+
     @RabbitListener(queues = RabbitMQConfig.QUEUE_PUBLISH)
     public void receive(IntegrationMessage message) {
-        log.info("RECEBIDO EVENTO ASYNC: Veiculo {}", message.vehicleId());
+        log.info("Integration event received: vehicleId={}, portal={}", message.vehicleId(), message.portal());
 
-        // Simulando envio para Chaves na Mão
-        log.info("ChavesNaMaoPublisher -> PUBLICANDO NO CHAVES NA MAO...");
-        log.info("SUCESSO: Veiculo integrado com ID externo MOCK-ID...");
+        if (message.portal() == IntegrationPortal.CHAVES_NA_MAO) {
+            chavesNaMaoPublisher.publish(message.vehicleId());
+        }
     }
 }
