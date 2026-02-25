@@ -41,6 +41,7 @@
         <jjwt.version>0.11.5</jjwt.version>
         <springdoc.version>2.2.0</springdoc.version>
         <hypersistence-utils.version>3.7.0</hypersistence-utils.version>
+        <aws-sdk.version>2.25.60</aws-sdk.version>
     </properties>
 
     <dependencyManagement>
@@ -100,6 +101,14 @@
             </dependency>
             
             <!-- Rate Limiting -->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws-sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <dependency>
                 <groupId>com.bucket4j</groupId>
                 <artifactId>bucket4j-core</artifactId>
