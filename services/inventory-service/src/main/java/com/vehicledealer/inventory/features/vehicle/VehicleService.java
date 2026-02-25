@@ -6,6 +6,7 @@ import com.vehicledealer.inventory.features.integration.domain.enums.Integration
 import com.vehicledealer.inventory.features.integration.messaging.IntegrationMessage;
 import com.vehicledealer.inventory.features.outbox.OutboxEvent;
 import com.vehicledealer.inventory.features.outbox.OutboxRepository;
+import com.vehicledealer.inventory.security.tenant.TenantContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -177,7 +178,11 @@ public class VehicleService {
     }
 
     private void notifyIntegrations(Vehicle vehicle) {
-        IntegrationMessage message = new IntegrationMessage(vehicle.getId(), IntegrationPortal.CHAVES_NA_MAO);
+        IntegrationMessage message = new IntegrationMessage(
+                vehicle.getId(),
+                IntegrationPortal.CHAVES_NA_MAO,
+                TenantContext.getTenantId()
+        );
 
         try {
             OutboxEvent event = OutboxEvent.builder()
