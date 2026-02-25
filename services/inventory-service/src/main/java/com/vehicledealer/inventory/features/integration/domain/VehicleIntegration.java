@@ -29,7 +29,7 @@ public class VehicleIntegration extends TenantAware {
     private IntegrationPortal portal;
 
     @Column(name = "external_id")
-    private String externalId; // O ID gerado pelo portal (ex: "MLB-123456")
+    private String externalId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
@@ -41,7 +41,6 @@ public class VehicleIntegration extends TenantAware {
     @Column(name = "last_sync_at")
     private LocalDateTime lastSyncAt;
 
-    // Método utilitário para atualizar status
     public void markAsSynced(String externalId) {
         this.status = IntegrationStatus.SYNCED;
         this.externalId = externalId;
