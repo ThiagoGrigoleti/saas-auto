@@ -29,6 +29,10 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
 
+vehicle:
+  reservation:
+    ttl: ${VEHICLE_RESERVATION_TTL:PT48H}
+
 server:
   port: 8081
 

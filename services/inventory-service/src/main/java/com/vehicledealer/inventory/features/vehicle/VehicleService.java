@@ -16,6 +16,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -30,6 +32,9 @@ public class VehicleService {
     private final OutboxRepository outboxRepository;
     private final ObjectMapper objectMapper;
     private final StringRedisTemplate redisTemplate;
+
+    @Value("${vehicle.reservation.ttl:PT48H}")
+    private Duration reservationTtl;
 
     public VehicleResponseDTO createVehicle(VehicleRequestDTO dto) {
         if (vehicleRepository.existsByPlate(dto.getPlate())) {
@@ -134,7 +139,7 @@ public class VehicleService {
         redisTemplate.opsForValue().set(
                 "vehicle:reservation:" + id,
                 tenantId != null ? tenantId : "unknown",
-                Duration.ofHours(48)
+                reservationTtl
         );
 
         return mapToDTO(saved);
