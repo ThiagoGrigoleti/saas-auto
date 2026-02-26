@@ -13,6 +13,7 @@ public class RabbitMQConfig {
     public static final String QUEUE_PUBLISH = "inventory.integration.publish";
     public static final String QUEUE_DLQ = "inventory.integration.publish.dlq";
     public static final String EXCHANGE_DLQ = "inventory.integration.dlq.exchange";
+    public static final String QUEUE_LEAD = "lead.integration.queue";
 
     @Bean
     public Queue publishQueue() {
@@ -39,6 +40,11 @@ public class RabbitMQConfig {
     @Bean
     public Binding dlqBinding() {
         return BindingBuilder.bind(dlqQueue()).to(dlqExchange()).with(QUEUE_DLQ);
+    }
+
+    @Bean
+    public Queue leadQueue() {
+        return QueueBuilder.durable(QUEUE_LEAD).build();
     }
 
     @Bean

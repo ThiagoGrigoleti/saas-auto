@@ -136,9 +136,10 @@ public class LeadService {
 
     @Transactional(readOnly = true)
     public List<LeadResponseDTO> getPendingFollowUps(String assignedToId, String tenantId) {
-
-
-        return List.of(); 
+        return leadRepository.findPendingFollowUps(assignedToId, tenantId, LocalDateTime.now())
+                .stream()
+                .map(LeadResponseDTO::fromEntity)
+                .toList();
     }
 
     @Transactional(readOnly = true)
