@@ -34,6 +34,10 @@ management:
     prometheus:
       enabled: true
 
+clients:
+  inventory:
+    url: ${INVENTORY_SERVICE_URL:http://localhost:8081}
+
 logging:
   level:
     com.vehicledealer: INFO
