@@ -56,9 +56,7 @@ public class LeadScoringService {
         leadRepository.save(lead);
         log.info("Lead {} scored: score={}, temperature={}, qualification={}", lead.getId(), score, temperature, qualification);
 
-        if (temperature == Lead.LeadTemperature.HOT) {
-            notifyHotLead(lead);
-        }
+        notifyLeadScored(lead);
     }
 
     private Lead.LeadQualification resolveQualification(int score) {
@@ -68,7 +66,7 @@ public class LeadScoringService {
         return Lead.LeadQualification.UNQUALIFIED;
     }
 
-    private void notifyHotLead(Lead lead) {
+    private void notifyLeadScored(Lead lead) {
         var payload = Map.of(
                 "id", String.valueOf(lead.getId()),
                 "firstName", lead.getFirstName() != null ? lead.getFirstName() : "",
@@ -78,7 +76,8 @@ public class LeadScoringService {
                 "qualification", lead.getQualification().name()
         );
         String tenantId = lead.getTenantId() != null ? lead.getTenantId() : "default";
+        messagingTemplate.convertAndSend("/topic/leads", payload);
         messagingTemplate.convertAndSendToUser(tenantId, "/queue/leads", payload);
-        log.info("Hot lead notification sent for lead={} tenant={}", lead.getId(), tenantId);
+        log.info("Lead notification sent for lead={} tenant={} temperature={}", lead.getId(), tenantId, lead.getTemperature());
     }
 }

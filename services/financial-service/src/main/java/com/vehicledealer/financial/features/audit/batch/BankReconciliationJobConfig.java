@@ -55,9 +55,12 @@ public class BankReconciliationJobConfig {
                 .name("bankReturnReader")
                 .resource(new FileSystemResource(filePath))
                 .delimited()
-                .names("contratoId", "valorPago")
+                .names("contratoId", "valorFinanciado", "prazo", "comissaoEsperada", "valorPago")
                 .fieldSetMapper(fieldSet -> new BankReturnRecord(
                         fieldSet.readString("contratoId"),
+                        fieldSet.readBigDecimal("valorFinanciado"),
+                        fieldSet.readInt("prazo"),
+                        fieldSet.readBigDecimal("comissaoEsperada"),
                         fieldSet.readBigDecimal("valorPago")
                 ))
                 .linesToSkip(1)
@@ -67,15 +70,26 @@ public class BankReconciliationJobConfig {
     @Bean
     public ItemProcessor<BankReturnRecord, FinancingAudit> reconciliationProcessor() {
         return record -> {
-            var audit = auditRepository.findById(UUID.fromString(record.contratoId()))
-                    .orElse(null);
-            if (audit == null) return null;
+            var existing = auditRepository.findById(UUID.fromString(record.contratoId()));
+            if (existing.isPresent()) {
+                FinancingAudit audit = existing.get();
+                audit.setReceivedCommission(record.valorPago());
+                audit.setDelta(audit.getExpectedCommission().subtract(record.valorPago()));
+                audit.setStatus(auditCalculator.determineStatus(
+                        audit.getExpectedCommission(), record.valorPago()));
+                return audit;
+            }
 
+            FinancingAudit audit = new FinancingAudit();
+            audit.setContractReference(record.contratoId());
+            audit.setSaleDate(java.time.LocalDate.now());
+            audit.setFinancedAmount(record.valorFinanciado());
+            audit.setTerms(record.prazo());
+            audit.setExpectedCommission(record.comissaoEsperada());
             audit.setReceivedCommission(record.valorPago());
-            audit.setDelta(audit.getExpectedCommission().subtract(record.valorPago()));
+            audit.setDelta(record.comissaoEsperada().subtract(record.valorPago()));
             audit.setStatus(auditCalculator.determineStatus(
-                    audit.getExpectedCommission(), record.valorPago()));
-
+                    record.comissaoEsperada(), record.valorPago()));
             return audit;
         };
     }
