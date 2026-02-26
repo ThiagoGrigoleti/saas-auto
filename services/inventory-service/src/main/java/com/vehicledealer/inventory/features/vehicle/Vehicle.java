@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Type;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -20,6 +22,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "vehicles")
+@Audited
 @Data
 @Builder
 @NoArgsConstructor
@@ -88,6 +91,7 @@ public class Vehicle {
     @Column(nullable = false)
     private VehicleStatus status;
 
+    @NotAudited
     @Type(JsonType.class)
     @Column(columnDefinition = "jsonb")
     @Builder.Default
