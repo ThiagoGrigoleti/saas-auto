@@ -12,9 +12,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -27,6 +29,7 @@ public class VehicleService {
     private final VehicleRepository vehicleRepository;
     private final OutboxRepository outboxRepository;
     private final ObjectMapper objectMapper;
+    private final StringRedisTemplate redisTemplate;
 
     public VehicleResponseDTO createVehicle(VehicleRequestDTO dto) {
         if (vehicleRepository.existsByPlate(dto.getPlate())) {
@@ -111,6 +114,30 @@ public class VehicleService {
             throw new IllegalArgumentException("Vehicle not found");
         }
         vehicleRepository.deleteById(id);
+    }
+
+    public VehicleResponseDTO reserveVehicle(UUID id) {
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
+
+        if (vehicle.getStatus() == Vehicle.VehicleStatus.RESERVED) {
+            throw new IllegalArgumentException("Vehicle is already reserved");
+        }
+        if (vehicle.getStatus() == Vehicle.VehicleStatus.SOLD) {
+            throw new IllegalArgumentException("Vehicle is already sold");
+        }
+
+        vehicle.setStatus(Vehicle.VehicleStatus.RESERVED);
+        Vehicle saved = vehicleRepository.save(vehicle);
+
+        String tenantId = TenantContext.getTenantId();
+        redisTemplate.opsForValue().set(
+                "vehicle:reservation:" + id,
+                tenantId != null ? tenantId : "unknown",
+                Duration.ofHours(48)
+        );
+
+        return mapToDTO(saved);
     }
 
     private Vehicle mapToEntity(VehicleRequestDTO dto) {

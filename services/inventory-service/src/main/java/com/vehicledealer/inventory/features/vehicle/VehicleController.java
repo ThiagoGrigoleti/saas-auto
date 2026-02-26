@@ -66,6 +66,11 @@ public class VehicleController {
         vehicleExportService.exportToCsv(response.getWriter());
     }
 
+    @PostMapping("/{id}/reserve")
+    public ResponseEntity<VehicleResponseDTO> reserveVehicle(@PathVariable UUID id) {
+        return ResponseEntity.ok(vehicleService.reserveVehicle(id));
+    }
+
     @GetMapping("/{id}/history")
     public ResponseEntity<List<VehicleRevisionDTO>> getVehicleHistory(@PathVariable UUID id) {
         List<VehicleRevisionDTO> history = vehicleRepository.findRevisions(id).stream()
