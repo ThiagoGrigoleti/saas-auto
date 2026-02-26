@@ -2,6 +2,7 @@ package com.vehicledealer.lead.features.lead;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +14,7 @@ import java.util.Map;
 public class LeadScoringService {
 
     private final LeadRepository leadRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Transactional
     public void scoreFromAiAnalysis(Lead lead, Map<String, Object> metadata) {
@@ -53,6 +55,10 @@ public class LeadScoringService {
 
         leadRepository.save(lead);
         log.info("Lead {} scored: score={}, temperature={}, qualification={}", lead.getId(), score, temperature, qualification);
+
+        if (temperature == Lead.LeadTemperature.HOT) {
+            notifyHotLead(lead);
+        }
     }
 
     private Lead.LeadQualification resolveQualification(int score) {
@@ -60,5 +66,19 @@ public class LeadScoringService {
         if (score >= 40) return Lead.LeadQualification.QUALIFIED;
         if (score >= 20) return Lead.LeadQualification.WORKING;
         return Lead.LeadQualification.UNQUALIFIED;
+    }
+
+    private void notifyHotLead(Lead lead) {
+        var payload = Map.of(
+                "id", String.valueOf(lead.getId()),
+                "firstName", lead.getFirstName() != null ? lead.getFirstName() : "",
+                "phone", lead.getPhone() != null ? lead.getPhone() : "",
+                "score", String.valueOf(lead.getScore()),
+                "temperature", lead.getTemperature().name(),
+                "qualification", lead.getQualification().name()
+        );
+        String tenantId = lead.getTenantId() != null ? lead.getTenantId() : "default";
+        messagingTemplate.convertAndSendToUser(tenantId, "/queue/leads", payload);
+        log.info("Hot lead notification sent for lead={} tenant={}", lead.getId(), tenantId);
     }
 }
