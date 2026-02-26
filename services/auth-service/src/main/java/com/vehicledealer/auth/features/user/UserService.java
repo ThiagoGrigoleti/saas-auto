@@ -1,6 +1,7 @@
 package com.vehicledealer.auth.features.user;
 
 import com.vehicledealer.auth.domain.User;
+import com.vehicledealer.auth.features.email.EmailService;
 import com.vehicledealer.auth.features.user.dto.UserInviteRequestDTO;
 import com.vehicledealer.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     @Transactional
     public String inviteUser(UserInviteRequestDTO dto, String tenantId) {
@@ -34,6 +36,8 @@ public class UserService {
                 .build();
 
         userRepository.save(user);
+
+        emailService.sendInviteEmail(dto.email(), temporaryPassword, tenantId);
 
         return temporaryPassword;
     }
