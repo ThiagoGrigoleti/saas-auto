@@ -52,9 +52,10 @@ public class SecurityConfig {
     @Order(2)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/token"))
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/token", "/api/public/**"))
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/token").permitAll()
+                .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/actuator/**").permitAll()
                 .anyRequest().authenticated()
             )
