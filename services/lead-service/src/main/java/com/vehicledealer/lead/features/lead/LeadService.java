@@ -60,6 +60,7 @@ public class LeadService {
         return LeadResponseDTO.fromEntity(lead, vehicle);
     }
 
+    @Transactional(readOnly = true)
     public LeadResponseDTO getLeadByIdFallback(String id, String tenantId, Throwable t) {
         log.warn("Fallback triggered for getLeadById, inventory-service unavailable: {}", t.getMessage());
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
