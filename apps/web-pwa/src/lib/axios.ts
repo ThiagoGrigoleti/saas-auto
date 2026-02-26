@@ -1,27 +1,20 @@
 import axios from 'axios';
 import { useAuthStore } from '../features/auth/stores/useAuthStore';
 
-
 export const api = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api',
+    baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
     headers: {
         'Content-Type': 'application/json',
     },
 });
 
-
 api.interceptors.request.use(
     (config) => {
+        const { accessToken, tenantId } = useAuthStore.getState();
 
-        const store = useAuthStore.getState();
-        const token = store.user?.token;
-        const tenantId = store.tenantId;
-
-
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
+        if (accessToken) {
+            config.headers.Authorization = `Bearer ${accessToken}`;
         }
-
 
         if (tenantId) {
             config.headers['X-Tenant-ID'] = tenantId;
@@ -32,11 +25,9 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-
         if (error.response?.status === 401) {
             useAuthStore.getState().logout();
 

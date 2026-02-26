@@ -5,23 +5,23 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 export default function DashboardPage() {
-    const { user, logout, tenantId } = useAuthStore();
+    const { username, roles, isAuthenticated, logout, tenantId } = useAuthStore();
     const router = useRouter();
 
     useEffect(() => {
-        if (!user) {
+        if (!isAuthenticated) {
             router.push("/login");
         }
-    }, [user, router]);
+    }, [isAuthenticated, router]);
 
     return (
         <div className="p-8">
             <h1 className="text-3xl font-bold mb-4">Dashboard</h1>
             <div className="bg-white p-6 rounded-lg shadow">
-                <p className="text-gray-700 mb-2">Welcome back, <span className="font-semibold">{user?.username}</span>!</p>
+                <p className="text-gray-700 mb-2">Welcome back, <span className="font-semibold">{username}</span>!</p>
                 <div className="p-4 bg-blue-50 rounded mb-4">
                     <p className="text-sm text-blue-800">Tenant ID: {tenantId || "Not Selected"}</p>
-                    <p className="text-sm text-blue-800">Roles: {user?.roles.join(", ")}</p>
+                    <p className="text-sm text-blue-800">Roles: {roles.join(", ")}</p>
                 </div>
 
                 <button

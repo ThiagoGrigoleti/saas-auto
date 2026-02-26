@@ -29,12 +29,11 @@ export default function LoginForm() {
             <h2 className="text-2xl font-bold text-center text-slate-900 mb-6">Nova Motors</h2>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                {/* Username */}
                 <div className="space-y-2">
                     <Label htmlFor="username">Username</Label>
                     <Input
                         id="username"
-                        placeholder="admin"
+                        placeholder="admin@novamotors.com"
                         {...register('username')}
                     />
                     {errors.username && (
@@ -42,7 +41,6 @@ export default function LoginForm() {
                     )}
                 </div>
 
-                {/* Password */}
                 <div className="space-y-2">
                     <Label htmlFor="password">Password</Label>
                     <Input
@@ -56,7 +54,6 @@ export default function LoginForm() {
                     )}
                 </div>
 
-                {/* Submit */}
                 <Button
                     type="submit"
                     disabled={isPending}
