@@ -81,6 +81,11 @@ public class Lead {
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private LeadQualification qualification = LeadQualification.UNQUALIFIED;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "temperature")
+    @Builder.Default
+    private LeadTemperature temperature = LeadTemperature.COLD;
     
 
     @Column(name = "assigned_to_id")
@@ -153,6 +158,12 @@ public class Lead {
         WORKING,
         QUALIFIED,
         HIGHLY_QUALIFIED
+    }
+
+    public enum LeadTemperature {
+        COLD,
+        WARM,
+        HOT
     }
     
 

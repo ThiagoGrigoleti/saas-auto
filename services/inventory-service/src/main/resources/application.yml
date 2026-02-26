@@ -49,6 +49,14 @@ groq:
   api:
     key: ${GROQ_API_KEY:gsk_YOUR_KEY_HERE}
 
+spring.ai:
+  openai:
+    api-key: ${GROQ_API_KEY:gsk_YOUR_KEY_HERE}
+    base-url: https://api.groq.com/openai
+    chat:
+      options:
+        model: llama3-8b-8192
+
 aws:
   s3:
     region: ${AWS_S3_REGION:us-east-1}

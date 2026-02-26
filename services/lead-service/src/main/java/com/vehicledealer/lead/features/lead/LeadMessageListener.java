@@ -16,6 +16,7 @@ public class LeadMessageListener {
 
     private final LeadService leadService;
     private final LeadRepository leadRepository;
+    private final LeadScoringService leadScoringService;
 
     @RabbitListener(queues = RabbitMQConfig.QUEUE_LEAD)
     public void onLeadMessageReceived(LeadMessageReceivedEvent event) {
@@ -31,6 +32,7 @@ public class LeadMessageListener {
             String currentNotes = lead.getNotes() != null ? lead.getNotes() : "";
             lead.setNotes(currentNotes + "\n[" + LocalDateTime.now() + "] WhatsApp: " + event.content());
             leadRepository.save(lead);
+            leadScoringService.scoreFromAiAnalysis(lead, event.metadata());
             log.info("Lead updated for phone={}", phone);
             return;
         }
@@ -62,6 +64,10 @@ public class LeadMessageListener {
         );
 
         leadService.createLead(request, tenantId);
+
+        leadRepository.findByPhoneAndTenantId(phone, tenantId)
+                .ifPresent(lead -> leadScoringService.scoreFromAiAnalysis(lead, event.metadata()));
+
         log.info("Lead created from WhatsApp message for phone={}", phone);
     }
 }

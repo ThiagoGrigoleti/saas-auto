@@ -42,6 +42,7 @@
         <springdoc.version>2.2.0</springdoc.version>
         <hypersistence-utils.version>3.7.0</hypersistence-utils.version>
         <aws-sdk.version>2.25.60</aws-sdk.version>
+        <spring-ai.version>1.0.0</spring-ai.version>
     </properties>
 
     <dependencyManagement>
@@ -58,6 +59,15 @@
             <!-- Internal Modules -->
             <!-- Add internal libs/shared-kernel here if created later -->
 
+
+            <!-- Spring AI BOM -->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
 
             <!-- Security Overrides -->
             <dependency>

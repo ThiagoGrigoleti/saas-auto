@@ -65,6 +65,8 @@ public class WebhookController {
             metadata.put("interestVehicle", analysis.vehicleInterest());
             metadata.put("tradeInVehicle", analysis.tradeIn());
             metadata.put("downPayment", analysis.downPayment());
+            metadata.put("purchaseIntent", analysis.purchaseIntent());
+            metadata.put("budget", analysis.budget());
             metadata.put("urgency", analysis.urgency());
 
             var event = new LeadMessageReceivedEvent(
