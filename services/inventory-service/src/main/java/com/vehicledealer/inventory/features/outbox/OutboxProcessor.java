@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -23,7 +24,11 @@ public class OutboxProcessor {
     @Transactional
     public void processOutboxEvents() {
         List<OutboxEvent> pendingEvents =
-                outboxRepository.findByStatusOrderByCreatedAtAsc(OutboxEvent.OutboxStatus.PENDING);
+                new ArrayList<>(outboxRepository.findByStatusOrderByCreatedAtAsc(OutboxEvent.OutboxStatus.PENDING));
+
+        List<OutboxEvent> failedEvents =
+                outboxRepository.findByStatusOrderByCreatedAtAsc(OutboxEvent.OutboxStatus.FAILED);
+        pendingEvents.addAll(failedEvents);
 
         for (OutboxEvent event : pendingEvents) {
             try {
