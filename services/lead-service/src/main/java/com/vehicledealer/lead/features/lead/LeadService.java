@@ -1,9 +1,12 @@
 package com.vehicledealer.lead.features.lead;
 
+import com.vehicledealer.lead.features.integration.InventoryClient;
+import com.vehicledealer.lead.features.integration.dto.VehicleSimpleDTO;
 import com.vehicledealer.lead.features.lead.dto.LeadFilterRequest;
 import com.vehicledealer.lead.features.lead.dto.LeadRequestDTO;
 import com.vehicledealer.lead.features.lead.dto.LeadResponseDTO;
 import com.vehicledealer.lead.features.lead.Lead.LeadStatus;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +33,7 @@ public class LeadService {
     private static final String LEAD_NOT_FOUND = "Lead not found";
 
     private final LeadRepository leadRepository;
+    private final InventoryClient inventoryClient;
 
     @Transactional
     public LeadResponseDTO createLead(LeadRequestDTO request, String tenantId) {
@@ -41,11 +46,30 @@ public class LeadService {
         return LeadResponseDTO.fromEntity(saved);
     }
 
+    @CircuitBreaker(name = "inventoryClient", fallbackMethod = "getLeadByIdFallback")
     @Transactional(readOnly = true)
     public LeadResponseDTO getLeadById(String id, String tenantId) {
-        return leadRepository.findByIdAndTenantId(id, tenantId)
-                .map(LeadResponseDTO::fromEntity)
+        Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
+
+        VehicleSimpleDTO vehicle = null;
+        if (lead.getVehicleId() != null) {
+            vehicle = inventoryClient.getVehicleById(UUID.fromString(lead.getVehicleId()));
+        }
+
+        return LeadResponseDTO.fromEntity(lead, vehicle);
+    }
+
+    public LeadResponseDTO getLeadByIdFallback(String id, String tenantId, Throwable t) {
+        log.warn("Fallback triggered for getLeadById, inventory-service unavailable: {}", t.getMessage());
+        Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
+
+        VehicleSimpleDTO fallback = lead.getVehicleId() != null
+                ? new VehicleSimpleDTO(null, "Indisponivel", "Tente novamente mais tarde", null)
+                : null;
+
+        return LeadResponseDTO.fromEntity(lead, fallback);
     }
 
     @Transactional

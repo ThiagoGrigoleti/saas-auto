@@ -38,6 +38,17 @@ clients:
   inventory:
     url: ${INVENTORY_SERVICE_URL:http://localhost:8081}
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      inventoryClient:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        ignore-exceptions:
+          - jakarta.persistence.EntityNotFoundException
+
 logging:
   level:
     com.vehicledealer: INFO
