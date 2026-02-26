@@ -69,6 +69,7 @@ public class ChavesNaMaoPublisher {
         log.info("Vehicle published to Chaves Na Mao: {}", vehicleId);
     }
 
+    @SuppressWarnings("unused")
     private void publishFallback(UUID vehicleId, Throwable throwable) {
         log.warn("Circuit breaker activated for Chaves Na Mao, vehicle={}, reason={}",
                 vehicleId, throwable.getMessage());

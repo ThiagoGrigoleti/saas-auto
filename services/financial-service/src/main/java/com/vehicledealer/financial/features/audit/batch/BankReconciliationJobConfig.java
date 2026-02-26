@@ -69,27 +69,27 @@ public class BankReconciliationJobConfig {
 
     @Bean
     public ItemProcessor<BankReturnRecord, FinancingAudit> reconciliationProcessor() {
-        return record -> {
-            var existing = auditRepository.findById(UUID.fromString(record.contratoId()));
+        return item -> {
+            var existing = auditRepository.findById(UUID.fromString(item.contratoId()));
             if (existing.isPresent()) {
                 FinancingAudit audit = existing.get();
-                audit.setReceivedCommission(record.valorPago());
-                audit.setDelta(audit.getExpectedCommission().subtract(record.valorPago()));
+                audit.setReceivedCommission(item.valorPago());
+                audit.setDelta(audit.getExpectedCommission().subtract(item.valorPago()));
                 audit.setStatus(auditCalculator.determineStatus(
-                        audit.getExpectedCommission(), record.valorPago()));
+                        audit.getExpectedCommission(), item.valorPago()));
                 return audit;
             }
 
             FinancingAudit audit = new FinancingAudit();
-            audit.setContractReference(record.contratoId());
+            audit.setContractReference(item.contratoId());
             audit.setSaleDate(java.time.LocalDate.now());
-            audit.setFinancedAmount(record.valorFinanciado());
-            audit.setTerms(record.prazo());
-            audit.setExpectedCommission(record.comissaoEsperada());
-            audit.setReceivedCommission(record.valorPago());
-            audit.setDelta(record.comissaoEsperada().subtract(record.valorPago()));
+            audit.setFinancedAmount(item.valorFinanciado());
+            audit.setTerms(item.prazo());
+            audit.setExpectedCommission(item.comissaoEsperada());
+            audit.setReceivedCommission(item.valorPago());
+            audit.setDelta(item.comissaoEsperada().subtract(item.valorPago()));
             audit.setStatus(auditCalculator.determineStatus(
-                    record.comissaoEsperada(), record.valorPago()));
+                    item.comissaoEsperada(), item.valorPago()));
             return audit;
         };
     }

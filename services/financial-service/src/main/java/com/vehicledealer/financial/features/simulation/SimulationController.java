@@ -2,22 +2,18 @@ package com.vehicledealer.financial.features.simulation;
 
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
-import io.github.bucket4j.Refill;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import com.vehicledealer.core.context.TenantContext;
 
 @RestController
@@ -48,7 +44,7 @@ public class SimulationController {
 
     private Bucket resolveBucket(String tenantId) {
         String key = "rate_limit:simulation:" + tenantId;
-        Bandwidth limit = Bandwidth.classic(60, Refill.greedy(60, Duration.ofMinutes(1)));
+        Bandwidth limit = Bandwidth.builder().capacity(60).refillGreedy(60, Duration.ofMinutes(1)).build();
         
         return proxyManager.builder().build(key, () -> io.github.bucket4j.BucketConfiguration.builder()
                 .addLimit(limit)

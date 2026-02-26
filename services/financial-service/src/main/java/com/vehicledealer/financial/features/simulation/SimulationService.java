@@ -1,6 +1,5 @@
 package com.vehicledealer.financial.features.simulation;
 
-import com.vehicledealer.financial.features.commission.CommissionCoefficient;
 import com.vehicledealer.financial.features.commission.CommissionRepository;
 import com.vehicledealer.financial.features.commission.CommissionTable;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +14,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -43,8 +41,7 @@ public class SimulationService {
                     .map(CompletableFuture::join)
                     .flatMap(List::stream)
                     .filter(this::isValidResult)
-                    .collect(Collectors.toList());
-
+                .toList();
             applyRanking(allResults);
 
             return allResults;

@@ -62,6 +62,9 @@ public class RedisConfiguration implements CachingConfigurer {
     public ProxyManager<String> proxyManager(RedisConnectionFactory connectionFactory) {
         if (connectionFactory instanceof LettuceConnectionFactory lettuceFactory) {
             RedisClient nativeClient = (RedisClient) lettuceFactory.getNativeClient();
+            if (nativeClient == null) {
+                throw new IllegalStateException("Native Redis client is null");
+            }
             StatefulRedisConnection<String, byte[]> connection =
                     nativeClient.connect(RedisCodec.of(StringCodec.UTF8, ByteArrayCodec.INSTANCE));
             return LettuceBasedProxyManager.builderFor(connection)

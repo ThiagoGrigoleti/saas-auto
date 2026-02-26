@@ -34,11 +34,14 @@ public class ReconciliationController {
 
             var execution = jobLauncher.run(bankReconciliationJob, params);
 
+            var startTime = execution.getStartTime();
+            var endTime = execution.getEndTime();
+
             return ResponseEntity.ok(Map.of(
                     "jobId", execution.getJobId(),
                     "status", execution.getStatus().name(),
-                    "startTime", execution.getStartTime() != null ? execution.getStartTime().toString() : "",
-                    "endTime", execution.getEndTime() != null ? execution.getEndTime().toString() : ""
+                    "startTime", startTime != null ? startTime.toString() : "",
+                    "endTime", endTime != null ? endTime.toString() : ""
             ));
         } catch (Exception e) {
             log.error("Failed to trigger reconciliation job", e);
