@@ -3,7 +3,14 @@ FROM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /build
 
 COPY pom.xml .
+COPY libs/pom.xml libs/pom.xml
+COPY libs/common-core/pom.xml libs/common-core/pom.xml
+COPY libs/common-security/pom.xml libs/common-security/pom.xml
 COPY services/api-gateway/pom.xml services/api-gateway/pom.xml
+COPY services/auth-service/pom.xml services/auth-service/pom.xml
+COPY services/financial-service/pom.xml services/financial-service/pom.xml
+COPY services/inventory-service/pom.xml services/inventory-service/pom.xml
+COPY services/lead-service/pom.xml services/lead-service/pom.xml
 
 RUN apk add --no-cache maven && \
     mvn dependency:go-offline -pl services/api-gateway -am -B -q || true
