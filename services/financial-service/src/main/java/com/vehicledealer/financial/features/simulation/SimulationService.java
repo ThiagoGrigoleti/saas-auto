@@ -41,10 +41,9 @@ public class SimulationService {
                     .map(CompletableFuture::join)
                     .flatMap(List::stream)
                     .filter(this::isValidResult)
-                .toList();
-            applyRanking(allResults);
+                    .toList();
 
-            return allResults;
+            return applyRanking(allResults);
         }
     }
 
@@ -81,15 +80,13 @@ public class SimulationService {
         return results;
     }
 
-    private void applyRanking(List<SimulationResult> results) {
-        if (results.isEmpty()) return;
-
+    private List<SimulationResult> applyRanking(List<SimulationResult> results) {
+        if (results.isEmpty()) return results;
 
         BigDecimal maxProfit = results.stream()
                 .map(SimulationResult::getTotalCommission)
                 .max(Comparator.naturalOrder())
                 .orElse(BigDecimal.ZERO);
-
 
         BigDecimal minInstallment = results.stream()
                 .filter(r -> r.getMonthlyInstallment().compareTo(BigDecimal.ZERO) > 0)
@@ -105,10 +102,11 @@ public class SimulationService {
                 r.setBestInstallment(true);
             }
         });
-        
 
-        results.sort(Comparator.comparing(SimulationResult::getTotalCommission).reversed()
-                .thenComparing(SimulationResult::getMonthlyInstallment));
+        return results.stream()
+                .sorted(Comparator.comparing(SimulationResult::getTotalCommission).reversed()
+                        .thenComparing(SimulationResult::getMonthlyInstallment))
+                .toList();
     }
 
     private boolean isValidResult(SimulationResult result) {
