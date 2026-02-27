@@ -4,7 +4,7 @@ spring:
   rabbitmq:
     addresses: ${RABBITMQ_URL:amqp://guest:guest@localhost:5672}
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/saas_auto}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/saas_auto_lead}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
@@ -16,6 +16,9 @@ spring:
       hibernate:
         format_sql: true
     open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
 
 server:
   port: ${PORT:8083}

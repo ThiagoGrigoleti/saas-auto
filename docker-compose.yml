@@ -3,13 +3,14 @@ services:
     image: postgres:15-alpine
     container_name: nova_postgres
     environment:
-      POSTGRES_DB: saas_auto
+      POSTGRES_DB: postgres
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/development/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -61,7 +62,7 @@ services:
       dockerfile: services/auth-service/Dockerfile
     container_name: nova_auth
     environment:
-      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_auth
       DB_USER: postgres
       DB_PASSWORD: postgres
     ports:
@@ -79,11 +80,12 @@ services:
       dockerfile: services/inventory-service/Dockerfile
     container_name: nova_inventory
     environment:
-      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_inventory
       DB_USER: postgres
       DB_PASSWORD: postgres
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
       REDIS_URL: redis://redis:6379
+      AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
     ports:
       - "8081:8081"
     depends_on:
@@ -103,10 +105,11 @@ services:
       dockerfile: services/financial-service/Dockerfile
     container_name: nova_financial
     environment:
-      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_financial
       DB_USER: postgres
       DB_PASSWORD: postgres
       REDIS_URL: redis://redis:6379
+      AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
     ports:
       - "8082:8082"
     depends_on:
@@ -124,7 +127,7 @@ services:
       dockerfile: services/lead-service/Dockerfile
     container_name: nova_lead
     environment:
-      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_lead
       DB_USER: postgres
       DB_PASSWORD: postgres
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
