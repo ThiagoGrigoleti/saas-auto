@@ -132,6 +132,7 @@ services:
       DB_PASSWORD: postgres
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
       INVENTORY_SERVICE_URL: http://inventory-service:8081
+      AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
     ports:
       - "8083:8083"
     depends_on:

@@ -15,6 +15,7 @@ COPY services/lead-service/pom.xml services/lead-service/pom.xml
 RUN apk add --no-cache maven && \
     mvn dependency:go-offline -pl services/lead-service -am -B -q || true
 
+COPY libs/ libs/
 COPY services/lead-service/src/ services/lead-service/src/
 
 RUN mvn clean package -pl services/lead-service -am -DskipTests -B -q
