@@ -10,6 +10,7 @@ import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 @Builder
@@ -71,7 +72,7 @@ public record LeadResponseDTO(
             .lastContactDate(lead.getLastContactDate())
             .nextFollowupDate(lead.getNextFollowupDate())
             .conversionDate(lead.getConversionDate())
-            .tags(lead.getTags())
+            .tags(lead.getTags() != null ? new LinkedHashSet<>(lead.getTags()) : Set.of())
             .createdAt(lead.getCreatedAt())
             .updatedAt(lead.getUpdatedAt())
             .createdBy(lead.getCreatedBy())

@@ -1,5 +1,6 @@
 package com.vehicledealer.lead.features.lead;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -11,6 +12,8 @@ import java.util.Optional;
 
 @Repository
 public interface LeadRepository extends JpaRepository<Lead, String>, JpaSpecificationExecutor<Lead> {
+
+    @EntityGraph(attributePaths = {"tags"})
     Optional<Lead> findByIdAndTenantId(String id, String tenantId);
 
     @Query("""
