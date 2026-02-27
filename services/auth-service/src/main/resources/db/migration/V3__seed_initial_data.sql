@@ -2,7 +2,7 @@ INSERT INTO users (id, email, password, role, tenant_id, enabled, created_at, up
 VALUES (
     'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
     'admin@novamotors.com',
-    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+    '$2a$10$74Jg4xKgy5Babj5w1lTb1eSyspo/VflMR/v0Zue.kVJAPwVP6yTk2',
     'ADMIN',
     'nova-motors-default',
     TRUE,
