@@ -26,7 +26,7 @@ RUN addgroup -S app && adduser -S app -G app
 
 WORKDIR /app
 
-COPY --from=builder /build/services/lead-service/target/*.jar app.jar
+COPY --from=builder /build/services/lead-service/target/lead-service.jar app.jar
 
 RUN chown -R app:app /app
 USER app

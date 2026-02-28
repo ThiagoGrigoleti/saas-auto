@@ -148,10 +148,14 @@
     </dependencies>
 
     <build>
+        <finalName>inventory-service</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.vehicledealer.inventory.InventoryServiceApplication</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>
