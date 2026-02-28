@@ -1,5 +1,6 @@
--- V7: Recreate tables if they were dropped but Flyway history survived.
--- All statements use IF NOT EXISTS for idempotency.
+-- beforeMigrate callback: Recreate tables if they were dropped but Flyway history survived.
+-- This runs BEFORE any versioned migration, ensuring tables exist for ALTER statements.
+-- All statements use IF NOT EXISTS for idempotency (safe to run every time).
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
