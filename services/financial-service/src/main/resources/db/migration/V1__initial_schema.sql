@@ -1,4 +1,4 @@
-CREATE TABLE banks (
+CREATE TABLE IF NOT EXISTS banks (
     id UUID NOT NULL,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP,
@@ -10,7 +10,7 @@ CREATE TABLE banks (
     CONSTRAINT uk_banks_febraban_code UNIQUE (febraban_code)
 );
 
-CREATE TABLE commission_tables (
+CREATE TABLE IF NOT EXISTS commission_tables (
     id UUID NOT NULL,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP,
@@ -25,7 +25,7 @@ CREATE TABLE commission_tables (
     CONSTRAINT fk_commission_tables_bank FOREIGN KEY (bank_id) REFERENCES banks(id)
 );
 
-CREATE TABLE commission_coefficients (
+CREATE TABLE IF NOT EXISTS commission_coefficients (
     id UUID NOT NULL,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP,
@@ -37,7 +37,7 @@ CREATE TABLE commission_coefficients (
     CONSTRAINT fk_commission_coefficients_table FOREIGN KEY (commission_table_id) REFERENCES commission_tables(id)
 );
 
-CREATE TABLE financing_audits (
+CREATE TABLE IF NOT EXISTS financing_audits (
     id UUID NOT NULL,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP,

@@ -8,4 +8,4 @@ CREATE TABLE IF NOT EXISTS outbox_events (
     processed_at TIMESTAMP
 );
 
-CREATE INDEX idx_outbox_status_created ON outbox_events(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_outbox_status_created ON outbox_events(status, created_at);
