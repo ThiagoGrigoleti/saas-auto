@@ -1,4 +1,4 @@
-CREATE TABLE vehicle_integrations (
+CREATE TABLE IF NOT EXISTS vehicle_integrations (
     id UUID PRIMARY KEY,
     tenant_id VARCHAR(255) NOT NULL,
     vehicle_id UUID NOT NULL REFERENCES vehicles(id),
@@ -13,4 +13,4 @@ CREATE TABLE vehicle_integrations (
     CONSTRAINT uk_vehicle_portal UNIQUE (vehicle_id, portal)
 );
 
-CREATE INDEX idx_integrations_status ON vehicle_integrations(status);
+CREATE INDEX IF NOT EXISTS idx_integrations_status ON vehicle_integrations(status);

@@ -1,13 +1,13 @@
-CREATE SEQUENCE revinfo_custom_seq START WITH 1 INCREMENT BY 50;
+CREATE SEQUENCE IF NOT EXISTS revinfo_custom_seq START WITH 1 INCREMENT BY 50;
 
-CREATE TABLE revinfo_custom (
+CREATE TABLE IF NOT EXISTS revinfo_custom (
     id INTEGER NOT NULL,
     "timestamp" BIGINT NOT NULL,
     user_id VARCHAR(255),
     CONSTRAINT revinfo_custom_pkey PRIMARY KEY (id)
 );
 
-CREATE TABLE banks_aud (
+CREATE TABLE IF NOT EXISTS banks_aud (
     id UUID NOT NULL,
     rev INTEGER NOT NULL,
     revtype SMALLINT,
@@ -18,7 +18,7 @@ CREATE TABLE banks_aud (
     CONSTRAINT banks_aud_rev_fk FOREIGN KEY (rev) REFERENCES revinfo_custom(id)
 );
 
-CREATE TABLE commission_tables_aud (
+CREATE TABLE IF NOT EXISTS commission_tables_aud (
     id UUID NOT NULL,
     rev INTEGER NOT NULL,
     revtype SMALLINT,
@@ -32,7 +32,7 @@ CREATE TABLE commission_tables_aud (
     CONSTRAINT commission_tables_aud_rev_fk FOREIGN KEY (rev) REFERENCES revinfo_custom(id)
 );
 
-CREATE TABLE commission_coefficients_aud (
+CREATE TABLE IF NOT EXISTS commission_coefficients_aud (
     id UUID NOT NULL,
     rev INTEGER NOT NULL,
     revtype SMALLINT,
@@ -44,7 +44,7 @@ CREATE TABLE commission_coefficients_aud (
     CONSTRAINT commission_coefficients_aud_rev_fk FOREIGN KEY (rev) REFERENCES revinfo_custom(id)
 );
 
-CREATE TABLE financing_audits_aud (
+CREATE TABLE IF NOT EXISTS financing_audits_aud (
     id UUID NOT NULL,
     rev INTEGER NOT NULL,
     revtype SMALLINT,

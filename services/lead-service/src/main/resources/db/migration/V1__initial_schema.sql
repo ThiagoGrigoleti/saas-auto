@@ -1,4 +1,4 @@
-CREATE TABLE leads (
+CREATE TABLE IF NOT EXISTS leads (
     id VARCHAR(255) NOT NULL,
     tenant_id VARCHAR(255) NOT NULL,
     first_name VARCHAR(255) NOT NULL,
@@ -30,12 +30,12 @@ CREATE TABLE leads (
     CONSTRAINT uk_leads_email UNIQUE (email)
 );
 
-CREATE TABLE lead_tags (
+CREATE TABLE IF NOT EXISTS lead_tags (
     lead_id VARCHAR(255) NOT NULL,
     tag VARCHAR(255),
     CONSTRAINT fk_lead_tags_lead FOREIGN KEY (lead_id) REFERENCES leads(id)
 );
 
-CREATE INDEX idx_lead_status ON leads(status);
-CREATE INDEX idx_lead_created_at ON leads(created_at);
-CREATE INDEX idx_lead_assigned_to ON leads(assigned_to_id);
+CREATE INDEX IF NOT EXISTS idx_lead_status ON leads(status);
+CREATE INDEX IF NOT EXISTS idx_lead_created_at ON leads(created_at);
+CREATE INDEX IF NOT EXISTS idx_lead_assigned_to ON leads(assigned_to_id);
