@@ -1,9 +1,8 @@
 package com.vehicledealer.inventory.exception;
 
-import org.springframework.http.HttpStatus;
+public class ResourceNotFoundException extends com.vehicledealer.core.exception.ResourceNotFoundException {
 
-public class ResourceNotFoundException extends BusinessRuleException {
     public ResourceNotFoundException(String message) {
-        super(message, HttpStatus.NOT_FOUND);
+        super(message);
     }
 }

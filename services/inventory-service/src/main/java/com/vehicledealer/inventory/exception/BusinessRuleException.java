@@ -1,21 +1,12 @@
 package com.vehicledealer.inventory.exception;
 
-import org.springframework.http.HttpStatus;
-
-public class BusinessRuleException extends RuntimeException {
-    private final HttpStatus status;
+public class BusinessRuleException extends com.vehicledealer.core.exception.BusinessRuleException {
 
     public BusinessRuleException(String message) {
         super(message);
-        this.status = HttpStatus.CONFLICT;
     }
 
-    public BusinessRuleException(String message, HttpStatus status) {
-        super(message);
-        this.status = status;
-    }
-
-    public HttpStatus getStatus() {
-        return status;
+    public BusinessRuleException(String message, org.springframework.http.HttpStatus status) {
+        super(message, status);
     }
 }
