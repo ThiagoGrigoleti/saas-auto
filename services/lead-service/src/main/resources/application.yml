@@ -25,6 +25,7 @@ spring:
     enabled: true
     baseline-on-migrate: true
     validate-on-migrate: false
+    repair-on-migrate: true
 
 server:
   port: ${PORT:8083}
