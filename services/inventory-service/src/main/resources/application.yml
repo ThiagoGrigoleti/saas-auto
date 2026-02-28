@@ -24,6 +24,7 @@ spring:
           jwk-set-uri: ${AUTH_JWK_SET_URI:http://localhost:9000/oauth2/jwks}
   flyway:
     baseline-on-migrate: true
+    validate-on-migrate: false
   rabbitmq:
     addresses: ${RABBITMQ_URL:amqp://guest:guest@localhost:5672}
   data:
