@@ -116,11 +116,16 @@ springdoc:
       - name: Lead Service
         url: /services/lead/v3/api-docs
 
+swagger:
+  auth:
+    username: ${SWAGGER_ADMIN_USER:admin}
+    password: ${SWAGGER_ADMIN_PASSWORD:admin}
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus
+        include: health,prometheus
   endpoint:
     health:
       show-details: when-authorized

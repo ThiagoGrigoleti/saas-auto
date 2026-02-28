@@ -35,8 +35,8 @@ public class SecurityConfig {
                                                 .authenticationEntryPoint(new CustomAuthenticationEntryPoint())
                                                 .accessDeniedHandler(new CustomAccessDeniedHandler()))
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                                                .requestMatchers("/actuator/**").hasRole("ADMIN")
+                                                .requestMatchers("/actuator/health/**", "/actuator/prometheus").permitAll()
+                                                .requestMatchers("/actuator/**").denyAll()
                                                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll()
                                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                                                 .anyRequest().authenticated())
