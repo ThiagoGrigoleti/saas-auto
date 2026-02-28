@@ -76,6 +76,46 @@ spring:
           filters:
             - RewritePath=/api/leads(?<segment>/?.*), /api${segment}
 
+        - id: auth-service-docs
+          uri: ${AUTH_SERVICE_URL:http://localhost:9000}
+          predicates:
+            - Path=/services/auth/v3/api-docs/**
+          filters:
+            - RewritePath=/services/auth(?<segment>/?.*), ${segment}
+
+        - id: inventory-service-docs
+          uri: ${INVENTORY_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/services/inventory/v3/api-docs/**
+          filters:
+            - RewritePath=/services/inventory(?<segment>/?.*), ${segment}
+
+        - id: financial-service-docs
+          uri: ${FINANCIAL_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/services/financial/v3/api-docs/**
+          filters:
+            - RewritePath=/services/financial(?<segment>/?.*), ${segment}
+
+        - id: lead-service-docs
+          uri: ${LEAD_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/services/lead/v3/api-docs/**
+          filters:
+            - RewritePath=/services/lead(?<segment>/?.*), ${segment}
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Auth Service
+        url: /services/auth/v3/api-docs
+      - name: Inventory Service
+        url: /services/inventory/v3/api-docs
+      - name: Financial Service
+        url: /services/financial/v3/api-docs
+      - name: Lead Service
+        url: /services/lead/v3/api-docs
+
 management:
   endpoints:
     web:
