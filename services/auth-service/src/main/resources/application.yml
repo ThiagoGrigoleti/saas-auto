@@ -39,6 +39,10 @@ spring:
     baseline-on-migrate: true
     validate-on-migrate: false
 
+rsa:
+  public-key: ${RSA_PUBLIC_KEY:}
+  private-key: ${RSA_PRIVATE_KEY:}
+
 logging:
   pattern:
     level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
