@@ -25,7 +25,7 @@ RUN addgroup -S app && adduser -S app -G app
 
 WORKDIR /app
 
-COPY --from=builder /build/services/api-gateway/target/*.jar app.jar
+COPY --from=builder /build/services/api-gateway/target/api-gateway.jar app.jar
 
 RUN chown -R app:app /app
 USER app
