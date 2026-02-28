@@ -2,7 +2,7 @@ spring:
   application:
     name: lead-service
   rabbitmq:
-    addresses: ${RABBITMQ_URL:amqp://guest:guest@localhost:5672}
+    addresses: ${RABBITMQ_URL:amqp://localhost:5672}
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:saas_auto_lead}}
     username: ${DB_USER:postgres}
@@ -14,7 +14,7 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
     open-in-view: false
   security:
     oauth2:
@@ -37,7 +37,7 @@ management:
         include: health,info,prometheus
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
     prometheus:
       enabled: true
   tracing:

@@ -28,12 +28,11 @@ public class UserController {
             JwtAuthenticationToken authentication) {
 
         String tenantId = authentication.getToken().getClaimAsString("tenant_id");
-        String temporaryPassword = userService.inviteUser(request, tenantId);
+        userService.inviteUser(request, tenantId);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of(
-                        "email", request.email(),
-                        "temporaryPassword", temporaryPassword
+                        "message", "Invite sent to " + request.email()
                 ));
     }
 }

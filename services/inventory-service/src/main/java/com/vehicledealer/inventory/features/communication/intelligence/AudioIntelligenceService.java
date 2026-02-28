@@ -19,7 +19,7 @@ public class AudioIntelligenceService {
 
     public AudioIntelligenceService(
             RestClient.Builder restClientBuilder,
-            @Value("${groq.api.key:GROQ_API_KEY}") String groqApiKey) {
+            @Value("${groq.api.key:}") String groqApiKey) {
         this.restClient = restClientBuilder.build();
         this.groqApiKey = groqApiKey;
     }

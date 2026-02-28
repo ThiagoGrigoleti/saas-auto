@@ -19,7 +19,7 @@ public class EvolutionGateway {
             RestClient.Builder restClientBuilder,
             @Value("${evolution.api.url:http://localhost:8080}") String baseUrl,
             @Value("${evolution.api.instance:novamotors_main}") String instanceName,
-            @Value("${evolution.api.apikey:CHANGE_ME}") String apiKey) {
+            @Value("${evolution.api.apikey:}") String apiKey) {
 
         this.restClient = restClientBuilder
                 .baseUrl(baseUrl)
