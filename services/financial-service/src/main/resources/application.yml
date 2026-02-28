@@ -5,7 +5,7 @@ spring:
   application:
     name: financial-service
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/saas_auto_financial}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:saas_auto_financial}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
