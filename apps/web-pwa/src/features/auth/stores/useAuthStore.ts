@@ -1,14 +1,13 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { AuthResponse } from '../schemas/loginSchema';
 
 interface AuthState {
-    user: AuthResponse | null;
+    accessToken: string | null;
+    username: string | null;
+    roles: string[];
     isAuthenticated: boolean;
     tenantId: string | null;
-
-    // Actions
-    login: (data: AuthResponse) => void;
+    login: (data: { access_token: string; username: string; roles: string[]; tenant_id: string }) => void;
     logout: () => void;
     setTenantId: (id: string) => void;
 }
@@ -16,29 +15,32 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
     persist(
         (set) => ({
-            user: null,
+            accessToken: null,
+            username: null,
+            roles: [],
             isAuthenticated: false,
             tenantId: null,
 
             login: (data) => set({
-                user: data,
+                accessToken: data.access_token,
+                username: data.username,
+                roles: data.roles,
                 isAuthenticated: true,
-                // If the backend sends a default tenant, set it here. 
-                // For now, prompt implies we might need to select it or it defaults.
-                // We'll trust the User to set it or take from response if available.
-                tenantId: data.tenantId || null
+                tenantId: data.tenant_id || null,
             }),
 
             logout: () => set({
-                user: null,
+                accessToken: null,
+                username: null,
+                roles: [],
                 isAuthenticated: false,
-                tenantId: null
+                tenantId: null,
             }),
 
             setTenantId: (id) => set({ tenantId: id }),
         }),
         {
-            name: 'auth-storage', // unique name
+            name: 'auth-storage',
             storage: createJSONStorage(() => localStorage),
         }
     )

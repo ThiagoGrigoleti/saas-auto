@@ -12,7 +12,7 @@ export function useLogin() {
 
     return useMutation({
         mutationFn: async (data: LoginFormData) => {
-            const response = await api.post<AuthResponse>('/auth/login', data);
+            const response = await api.post<AuthResponse>('/auth/token', data);
             return response.data;
         },
         onSuccess: (data) => {
@@ -22,7 +22,6 @@ export function useLogin() {
         },
         onError: (error) => {
             if (axios.isAxiosError(error) && error.response?.data) {
-
                 const message = error.response.data.message || 'Authentication failed';
                 toast.error(message);
             } else {

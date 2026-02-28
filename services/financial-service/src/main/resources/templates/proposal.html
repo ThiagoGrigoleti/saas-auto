@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Proposta Comercial</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #333333;
+            margin: 40px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #1a1a2e;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 22px;
+            color: #1a1a2e;
+            margin: 0;
+        }
+        .header p {
+            font-size: 10px;
+            color: #666666;
+            margin: 5px 0 0 0;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section h2 {
+            font-size: 14px;
+            color: #1a1a2e;
+            border-bottom: 1px solid #cccccc;
+            padding-bottom: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        td {
+            padding: 6px 10px;
+            vertical-align: top;
+        }
+        .label {
+            font-weight: bold;
+            width: 40%;
+            color: #555555;
+        }
+        .value {
+            width: 60%;
+        }
+        .highlight {
+            background-color: #f0f4ff;
+            border: 1px solid #1a1a2e;
+            padding: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .highlight .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a1a2e;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 9px;
+            color: #999999;
+            border-top: 1px solid #cccccc;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 th:text="${storeName}">Nova Motors</h1>
+        <p>Proposta Comercial</p>
+    </div>
+
+    <div class="section">
+        <h2>Dados do Cliente</h2>
+        <table>
+            <tr>
+                <td class="label">Nome:</td>
+                <td class="value" th:text="${customerName}"></td>
+            </tr>
+            <tr>
+                <td class="label">CPF/CNPJ:</td>
+                <td class="value" th:text="${customerDocument}"></td>
+            </tr>
+            <tr>
+                <td class="label">Telefone:</td>
+                <td class="value" th:text="${customerPhone}"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Dados do Veiculo</h2>
+        <table>
+            <tr>
+                <td class="label">Marca:</td>
+                <td class="value" th:text="${vehicleMake}"></td>
+            </tr>
+            <tr>
+                <td class="label">Modelo:</td>
+                <td class="value" th:text="${vehicleModel}"></td>
+            </tr>
+            <tr>
+                <td class="label">Ano:</td>
+                <td class="value" th:text="${vehicleYear}"></td>
+            </tr>
+            <tr>
+                <td class="label">Preco:</td>
+                <td class="value" th:text="${vehiclePrice}"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Condicoes de Pagamento</h2>
+        <table>
+            <tr>
+                <td class="label">Entrada:</td>
+                <td class="value" th:text="${downPayment}"></td>
+            </tr>
+            <tr>
+                <td class="label">Parcelas:</td>
+                <td class="value" th:text="${installments}"></td>
+            </tr>
+            <tr>
+                <td class="label">Taxa de Juros (a.m.):</td>
+                <td class="value" th:text="${interestRate}"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="highlight">
+        <p>Valor da Parcela Mensal</p>
+        <span class="amount" th:text="${monthlyInstallment}"></span>
+    </div>
+
+    <div class="footer">
+        <p>Proposta gerada em <span th:text="${generatedAt}"></span></p>
+        <p>Validade: 7 dias. Sujeita a analise de credito.</p>
+    </div>
+</body>
+</html>

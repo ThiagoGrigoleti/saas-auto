@@ -1,18 +1,40 @@
 package com.vehicledealer.inventory.features.vehicle;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vehicledealer.inventory.features.integration.domain.enums.IntegrationPortal;
+import com.vehicledealer.inventory.features.integration.messaging.IntegrationMessage;
+import com.vehicledealer.inventory.features.outbox.OutboxEvent;
+import com.vehicledealer.inventory.features.outbox.OutboxRepository;
+import com.vehicledealer.inventory.security.tenant.TenantContext;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.beans.factory.annotation.Value;
+
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
+    private final StringRedisTemplate redisTemplate;
+
+    @Value("${vehicle.reservation.ttl:PT48H}")
+    private Duration reservationTtl;
 
     public VehicleResponseDTO createVehicle(VehicleRequestDTO dto) {
         if (vehicleRepository.existsByPlate(dto.getPlate())) {
@@ -26,14 +48,15 @@ public class VehicleService {
         vehicle.setStatus(Vehicle.VehicleStatus.AVAILABLE);
 
         Vehicle savedVehicle = vehicleRepository.save(vehicle);
+
+        notifyIntegrations(savedVehicle);
+
         return mapToDTO(savedVehicle);
     }
 
     @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<VehicleResponseDTO> getAllVehicles(VehicleFilterDTO filter,
-            org.springframework.data.domain.Pageable pageable) {
-        org.springframework.data.jpa.domain.Specification<Vehicle> spec = org.springframework.data.jpa.domain.Specification
-                .where(null);
+    public Page<VehicleResponseDTO> getAllVehicles(VehicleFilterDTO filter, Pageable pageable) {
+        Specification<Vehicle> spec = Specification.where(null);
 
         if (filter.getMinPrice() != null || filter.getMaxPrice() != null) {
             spec = spec.and(VehicleSpecification.filterByPriceRange(filter.getMinPrice(), filter.getMaxPrice()));
@@ -86,7 +109,9 @@ public class VehicleService {
             vehicle.setIntegrationData(dto.getIntegrationData());
         }
 
-        return mapToDTO(vehicleRepository.save(vehicle));
+        Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        notifyIntegrations(savedVehicle);
+        return mapToDTO(savedVehicle);
     }
 
     public void deleteVehicle(UUID id) {
@@ -94,6 +119,30 @@ public class VehicleService {
             throw new IllegalArgumentException("Vehicle not found");
         }
         vehicleRepository.deleteById(id);
+    }
+
+    public VehicleResponseDTO reserveVehicle(UUID id) {
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
+
+        if (vehicle.getStatus() == Vehicle.VehicleStatus.RESERVED) {
+            throw new IllegalArgumentException("Vehicle is already reserved");
+        }
+        if (vehicle.getStatus() == Vehicle.VehicleStatus.SOLD) {
+            throw new IllegalArgumentException("Vehicle is already sold");
+        }
+
+        vehicle.setStatus(Vehicle.VehicleStatus.RESERVED);
+        Vehicle saved = vehicleRepository.save(vehicle);
+
+        String tenantId = TenantContext.getTenantId();
+        redisTemplate.opsForValue().set(
+                "vehicle:reservation:" + id,
+                tenantId != null ? tenantId : "unknown",
+                reservationTtl
+        );
+
+        return mapToDTO(saved);
     }
 
     private Vehicle mapToEntity(VehicleRequestDTO dto) {
@@ -158,5 +207,26 @@ public class VehicleService {
                 .createdAt(vehicle.getCreatedAt())
                 .updatedAt(vehicle.getUpdatedAt())
                 .build();
+    }
+
+    private void notifyIntegrations(Vehicle vehicle) {
+        IntegrationMessage message = new IntegrationMessage(
+                vehicle.getId(),
+                IntegrationPortal.CHAVES_NA_MAO,
+                TenantContext.getTenantId()
+        );
+
+        try {
+            OutboxEvent event = OutboxEvent.builder()
+                    .aggregateId(vehicle.getId())
+                    .aggregateType("VEHICLE")
+                    .payload(objectMapper.writeValueAsString(message))
+                    .build();
+
+            outboxRepository.save(event);
+            log.info("Outbox event created for vehicle: {}", vehicle.getId());
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Failed to serialize integration message", e);
+        }
     }
 }

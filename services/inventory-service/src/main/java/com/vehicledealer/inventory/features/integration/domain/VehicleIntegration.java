@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "vehicle_integrations", uniqueConstraints = {
@@ -20,6 +21,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class VehicleIntegration extends TenantAware {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_id", nullable = false)
     private Vehicle vehicle;
@@ -29,7 +34,7 @@ public class VehicleIntegration extends TenantAware {
     private IntegrationPortal portal;
 
     @Column(name = "external_id")
-    private String externalId; // O ID gerado pelo portal (ex: "MLB-123456")
+    private String externalId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
@@ -41,7 +46,6 @@ public class VehicleIntegration extends TenantAware {
     @Column(name = "last_sync_at")
     private LocalDateTime lastSyncAt;
 
-    // Método utilitário para atualizar status
     public void markAsSynced(String externalId) {
         this.status = IntegrationStatus.SYNCED;
         this.externalId = externalId;

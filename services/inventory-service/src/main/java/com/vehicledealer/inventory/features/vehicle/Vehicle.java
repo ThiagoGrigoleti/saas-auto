@@ -7,9 +7,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Type;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.vehicledealer.inventory.common.entity.TenantAware;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -20,12 +24,13 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "vehicles")
+@Audited
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-public class Vehicle {
+public class Vehicle extends TenantAware {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -88,6 +93,7 @@ public class Vehicle {
     @Column(nullable = false)
     private VehicleStatus status;
 
+    @NotAudited
     @Type(JsonType.class)
     @Column(columnDefinition = "jsonb")
     @Builder.Default

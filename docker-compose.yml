@@ -1,102 +1,174 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
     container_name: nova_postgres
     environment:
-      POSTGRES_DB: ${DB_NAME:-saas_auto}
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/development/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}" ]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - saas-network
 
   redis:
     image: redis:7-alpine
     container_name: nova_redis
-    command: redis-server --requirepass ${REDIS_PASSWORD:-redis123}
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 3
+    networks:
+      - saas-network
 
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
     container_name: nova_rabbitmq
     ports:
-      - "5672:5672" # AMQP
-      - "15672:15672" # Management UI
+      - "5672:5672"
+      - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 10s
       retries: 5
     networks:
       - saas-network
 
-  # O Novo Gateway (Porta de Entrada)
-  api-gateway:
-    build: ./services/api-gateway
-    container_name: api-gateway
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: nova_auth
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_auth
+      DB_USER: postgres
+      DB_PASSWORD: postgres
     ports:
-      - "8080:8080" # A única porta exposta publicamente
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
+      - "9000:9000"
     depends_on:
-      - inventory-service
-      - financial-service
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - saas-network
 
-  # O Serviço de Estoque
   inventory-service:
-    build: ./services/inventory-service
-    container_name: inventory-service
+    build:
+      context: .
+      dockerfile: services/inventory-service/Dockerfile
+    container_name: nova_inventory
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/inventory_db
-      - SPRING_DATASOURCE_USERNAME=${DB_USER:-postgres}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-postgres}
-      - SPRING_PROFILES_ACTIVE=docker
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_inventory
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      REDIS_URL: redis://redis:6379
+      AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
+    ports:
+      - "8081:8081"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - saas-network
 
-  # O Serviço Financeiro (Já estava lá, mas confira a rede)
   financial-service:
-    build: ./services/financial-service
-    container_name: financial-service
+    build:
+      context: .
+      dockerfile: services/financial-service/Dockerfile
+    container_name: nova_financial
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/saas_auto
-      - SPRING_DATASOURCE_USERNAME=${DB_USER:-postgres}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-postgres}
-      - SPRING_RABBITMQ_HOST=rabbitmq
-      - SPRING_REDIS_HOST=redis
-      - SPRING_PROFILES_ACTIVE=docker
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_financial
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      REDIS_URL: redis://redis:6379
+      AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
+    ports:
+      - "8082:8082"
     depends_on:
-      - postgres
-      - redis
-      - rabbitmq
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - saas-network
+
+  lead-service:
+    build:
+      context: .
+      dockerfile: services/lead-service/Dockerfile
+    container_name: nova_lead
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/saas_auto_lead
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      INVENTORY_SERVICE_URL: http://inventory-service:8081
+      AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - saas-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: nova_gateway
+    environment:
+      REDIS_URL: redis://redis:6379
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      INVENTORY_SERVICE_URL: http://inventory-service:8081
+      FINANCIAL_SERVICE_URL: http://financial-service:8082
+      AUTH_SERVICE_URL: http://auth-service:9000
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      inventory-service:
+        condition: service_started
+      financial-service:
+        condition: service_started
+      lead-service:
+        condition: service_started
+    restart: unless-stopped
     networks:
       - saas-network
 

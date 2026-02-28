@@ -5,7 +5,7 @@ spring:
     problemdetails:
       enabled: true
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:saas_auto}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/saas_auto_inventory}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
@@ -17,11 +17,25 @@ spring:
       hibernate:
         format_sql: true
     open-in-view: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${AUTH_JWK_SET_URI:http://localhost:9000/oauth2/jwks}
   flyway:
     baseline-on-migrate: true
+  rabbitmq:
+    addresses: ${RABBITMQ_URL:amqp://guest:guest@localhost:5672}
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+
+vehicle:
+  reservation:
+    ttl: ${VEHICLE_RESERVATION_TTL:PT48H}
 
 server:
-  port: 8081
+  port: ${PORT:8081}
 
 management:
   endpoints:
@@ -33,11 +47,15 @@ management:
       show-details: always
     prometheus:
       enabled: true
-
+  tracing:
+    sampling:
+      probability: 1.0
 
 logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
   level:
-    com.vehicledealer: DEBUG
+    com.vehicledealer: INFO
     org.springframework.web: INFO
     org.hibernate.SQL: INFO
 
@@ -45,18 +63,27 @@ groq:
   api:
     key: ${GROQ_API_KEY:gsk_YOUR_KEY_HERE}
 
+spring.ai:
+  openai:
+    api-key: ${GROQ_API_KEY:gsk_YOUR_KEY_HERE}
+    base-url: https://api.groq.com/openai
+    chat:
+      options:
+        model: llama3-8b-8192
+
+aws:
+  s3:
+    region: ${AWS_S3_REGION:us-east-1}
+    access-key: ${AWS_S3_ACCESS_KEY:}
+    secret-key: ${AWS_S3_SECRET_KEY:}
+    endpoint: ${AWS_S3_ENDPOINT:}
+    bucket: ${AWS_S3_BUCKET:nova-motors-vehicles}
+
 evolution:
   api:
     url: ${EVOLUTION_API_URL:http://localhost:8080}
     instance: ${EVOLUTION_INSTANCE:novamotors_main}
     apikey: ${EVOLUTION_APIKEY:CHANGE_ME}
-
-spring:
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:guest}
-    password: ${RABBITMQ_PASSWORD:guest}
 
 integration:
   chaves-na-mao:
@@ -65,3 +92,19 @@ integration:
     rate-limit:
       capacity: 10
       refill-seconds: 10
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      chavesNaMao:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+  retry:
+    instances:
+      chavesNaMao:
+        max-attempts: 3
+        wait-duration: 2s
+        exponential-backoff-multiplier: 2

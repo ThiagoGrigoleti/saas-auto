@@ -49,10 +49,12 @@ public class Lead {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private LeadStatus status = LeadStatus.NEW;
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private LeadSource source = LeadSource.WEBSITE;
     
     @Column(columnDefinition = "TEXT")
@@ -69,14 +71,21 @@ public class Lead {
     private BigDecimal budgetMax;
     
     @Column(name = "financing_needed")
+    @Builder.Default
     private Boolean financingNeeded = false;
-    
 
     @Column(name = "score")
+    @Builder.Default
     private Integer score = 0;
     
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private LeadQualification qualification = LeadQualification.UNQUALIFIED;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "temperature")
+    @Builder.Default
+    private LeadTemperature temperature = LeadTemperature.COLD;
     
 
     @Column(name = "assigned_to_id")
@@ -98,6 +107,7 @@ public class Lead {
     @ElementCollection
     @CollectionTable(name = "lead_tags", joinColumns = @JoinColumn(name = "lead_id"))
     @Column(name = "tag")
+    @Builder.Default
     private Set<String> tags = new HashSet<>();
     
 
@@ -148,6 +158,12 @@ public class Lead {
         WORKING,
         QUALIFIED,
         HIGHLY_QUALIFIED
+    }
+
+    public enum LeadTemperature {
+        COLD,
+        WARM,
+        HOT
     }
     
 

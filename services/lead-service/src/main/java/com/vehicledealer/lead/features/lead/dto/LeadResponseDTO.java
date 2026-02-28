@@ -5,10 +5,12 @@ import com.vehicledealer.lead.features.lead.Lead;
 import com.vehicledealer.lead.features.lead.Lead.LeadQualification;
 import com.vehicledealer.lead.features.lead.Lead.LeadSource;
 import com.vehicledealer.lead.features.lead.Lead.LeadStatus;
+import com.vehicledealer.lead.features.integration.dto.VehicleSimpleDTO;
 import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 @Builder
@@ -31,6 +33,9 @@ public record LeadResponseDTO(
     LeadQualification qualification,
     String assignedToId,
     String vehicleId,
+    String vehicleMake,
+    String vehicleModel,
+    BigDecimal vehiclePrice,
     LocalDateTime lastContactDate,
     LocalDateTime nextFollowupDate,
     LocalDateTime conversionDate,
@@ -41,7 +46,11 @@ public record LeadResponseDTO(
     String updatedBy
 ) {
     public static LeadResponseDTO fromEntity(Lead lead) {
-        return LeadResponseDTO.builder()
+        return fromEntity(lead, null);
+    }
+
+    public static LeadResponseDTO fromEntity(Lead lead, VehicleSimpleDTO vehicle) {
+        var builder = LeadResponseDTO.builder()
             .id(lead.getId())
             .tenantId(lead.getTenantId())
             .firstName(lead.getFirstName())
@@ -63,11 +72,18 @@ public record LeadResponseDTO(
             .lastContactDate(lead.getLastContactDate())
             .nextFollowupDate(lead.getNextFollowupDate())
             .conversionDate(lead.getConversionDate())
-            .tags(lead.getTags())
+            .tags(lead.getTags() != null ? new LinkedHashSet<>(lead.getTags()) : Set.of())
             .createdAt(lead.getCreatedAt())
             .updatedAt(lead.getUpdatedAt())
             .createdBy(lead.getCreatedBy())
-            .updatedBy(lead.getUpdatedBy())
-            .build();
+            .updatedBy(lead.getUpdatedBy());
+
+        if (vehicle != null) {
+            builder.vehicleMake(vehicle.make())
+                   .vehicleModel(vehicle.model())
+                   .vehiclePrice(vehicle.price());
+        }
+
+        return builder.build();
     }
 }

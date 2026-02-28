@@ -56,7 +56,7 @@ public record LeadRequestDTO(
             .interestedVehicleType(interestedVehicleType)
             .budgetMin(budgetMin)
             .budgetMax(budgetMax)
-            .financingNeeded(financingNeeded != null ? financingNeeded : false)
+            .financingNeeded(Boolean.TRUE.equals(financingNeeded))
             .score(score != null ? score : 0)
             .qualification(qualification != null ? qualification : LeadQualification.UNQUALIFIED)
             .assignedToId(assignedToId)

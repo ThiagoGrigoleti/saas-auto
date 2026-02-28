@@ -1,9 +1,12 @@
 package com.vehicledealer.lead.features.lead;
 
+import com.vehicledealer.lead.features.integration.InventoryClient;
+import com.vehicledealer.lead.features.integration.dto.VehicleSimpleDTO;
 import com.vehicledealer.lead.features.lead.dto.LeadFilterRequest;
 import com.vehicledealer.lead.features.lead.dto.LeadRequestDTO;
 import com.vehicledealer.lead.features.lead.dto.LeadResponseDTO;
 import com.vehicledealer.lead.features.lead.Lead.LeadStatus;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -20,14 +23,17 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class LeadService {
 
+    private static final String LEAD_NOT_FOUND = "Lead not found";
+
     private final LeadRepository leadRepository;
+    private final InventoryClient inventoryClient;
 
     @Transactional
     public LeadResponseDTO createLead(LeadRequestDTO request, String tenantId) {
@@ -40,17 +46,37 @@ public class LeadService {
         return LeadResponseDTO.fromEntity(saved);
     }
 
+    @CircuitBreaker(name = "inventoryClient", fallbackMethod = "getLeadByIdFallback")
     @Transactional(readOnly = true)
     public LeadResponseDTO getLeadById(String id, String tenantId) {
-        return leadRepository.findByIdAndTenantId(id, tenantId)
-                .map(LeadResponseDTO::fromEntity)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+        Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
+
+        VehicleSimpleDTO vehicle = null;
+        if (lead.getVehicleId() != null) {
+            vehicle = inventoryClient.getVehicleById(UUID.fromString(lead.getVehicleId()));
+        }
+
+        return LeadResponseDTO.fromEntity(lead, vehicle);
+    }
+
+    @Transactional(readOnly = true)
+    public LeadResponseDTO getLeadByIdFallback(String id, String tenantId, Throwable t) {
+        log.warn("Fallback triggered for getLeadById, inventory-service unavailable: {}", t.getMessage());
+        Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
+
+        VehicleSimpleDTO fallback = lead.getVehicleId() != null
+                ? new VehicleSimpleDTO(null, "Indisponivel", "Tente novamente mais tarde", null)
+                : null;
+
+        return LeadResponseDTO.fromEntity(lead, fallback);
     }
 
     @Transactional
     public LeadResponseDTO updateLead(String id, LeadRequestDTO request, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
 
         updateLeadFromRequest(lead, request);
         Lead saved = leadRepository.save(lead);
@@ -60,7 +86,7 @@ public class LeadService {
     @Transactional
     public void deleteLead(String id, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
 
 
         lead.setStatus(LeadStatus.ARCHIVED);
@@ -78,7 +104,7 @@ public class LeadService {
     @Transactional
     public LeadResponseDTO updateLeadStatus(String id, LeadStatus status, String notes, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
         
         lead.setStatus(status);
         if (StringUtils.hasText(notes)) {
@@ -93,7 +119,7 @@ public class LeadService {
     @Transactional
     public LeadResponseDTO assignLead(String id, String sellerId, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
         
         lead.setAssignedToId(sellerId);
 
@@ -103,7 +129,7 @@ public class LeadService {
     @Transactional
     public LeadResponseDTO addTags(String id, List<String> tags, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
         
         if (tags != null) {
             tags.forEach(lead::addTag);
@@ -114,7 +140,7 @@ public class LeadService {
     @Transactional
     public LeadResponseDTO removeTags(String id, List<String> tags, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
         
         if (tags != null) {
             tags.forEach(lead::removeTag);
@@ -125,7 +151,7 @@ public class LeadService {
     @Transactional
     public LeadResponseDTO scheduleFollowUp(String id, LocalDateTime followUpDate, String notes, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
         
         lead.setNextFollowupDate(followUpDate);
         if (StringUtils.hasText(notes)) {
@@ -137,9 +163,10 @@ public class LeadService {
 
     @Transactional(readOnly = true)
     public List<LeadResponseDTO> getPendingFollowUps(String assignedToId, String tenantId) {
-
-
-        return List.of(); 
+        return leadRepository.findPendingFollowUps(assignedToId, tenantId, LocalDateTime.now())
+                .stream()
+                .map(LeadResponseDTO::fromEntity)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -156,7 +183,9 @@ public class LeadService {
         int failed = 0;
         for (LeadRequestDTO dto : leads) {
             try {
-                createLead(dto, tenantId);
+                Lead lead = dto.toEntity(tenantId);
+                lead.setScore(calculateInitialScore(lead));
+                leadRepository.save(lead);
                 successful++;
             } catch (Exception e) {
                 failed++;
@@ -169,7 +198,7 @@ public class LeadService {
     @Transactional
     public Map<String, Object> convertLead(String id, String vehicleId, String notes, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
         
         lead.setStatus(LeadStatus.WON);
         lead.setConversionDate(LocalDateTime.now());
@@ -181,8 +210,8 @@ public class LeadService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> getLeadHistory(String id, String tenantId) {
-        Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+        leadRepository.findByIdAndTenantId(id, tenantId)
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
 
         return Map.of("leadId", id, "history", "Not implemented yet");
     }
@@ -190,7 +219,7 @@ public class LeadService {
     @Transactional
     public LeadResponseDTO recalculateScore(String id, String tenantId) {
         Lead lead = leadRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new EntityNotFoundException("Lead not found"));
+                .orElseThrow(() -> new EntityNotFoundException(LEAD_NOT_FOUND));
         
         lead.setScore(calculateInitialScore(lead));
         return LeadResponseDTO.fromEntity(leadRepository.save(lead));

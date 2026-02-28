@@ -3,8 +3,8 @@ package com.vehicledealer.financial.features.bank;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,32 +14,31 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class BankController {
 
-    private final BankRepository bankRepository;
+    private final BankService bankService;
 
     @GetMapping
     public List<Bank> getAll() {
-        return bankRepository.findAll();
+        return bankService.findAll();
     }
 
     @PostMapping
-    @Transactional
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Bank> create(@RequestBody @Valid Bank bank) {
-        if (bankRepository.existsByFebrabanCode(bank.getFebrabanCode())) {
-            return ResponseEntity.badRequest().build();
-        }
-        return ResponseEntity.ok(bankRepository.save(bank));
+        return ResponseEntity.ok(bankService.create(bank));
     }
 
     @PutMapping("/{id}")
-    @Transactional
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Bank> update(@PathVariable UUID id, @RequestBody @Valid Bank bankDetails) {
-        return bankRepository.findById(id)
-                .map(bank -> {
-                    bank.setName(bankDetails.getName());
-                    bank.setFebrabanCode(bankDetails.getFebrabanCode());
-                    bank.setActive(bankDetails.isActive());
-                    return ResponseEntity.ok(bankRepository.save(bank));
-                })
+        return bankService.update(id, bankDetails)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        bankService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

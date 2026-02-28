@@ -42,12 +42,14 @@ public class FinancingAudit extends TenantAwareEntity {
     @Column(name = "fin_term", nullable = false)
     private Integer terms;
 
+    @Column(name = "contract_reference")
+    private String contractReference;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "commission_table_id", nullable = false)
+    @JoinColumn(name = "commission_table_id")
     private CommissionTable appliedTable;
 
-    @NotNull
-    @Column(name = "applied_coefficient", nullable = false, precision = 10, scale = 6)
+    @Column(name = "applied_coefficient", precision = 10, scale = 6)
     private BigDecimal appliedCoefficient;
 
 
