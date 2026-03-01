@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Car, LogOut } from 'lucide-react';
+import { LayoutDashboard, Car, Users, LogOut } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { cn } from '@/lib/cn';
 
 const NAV_ITEMS = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/inventory', label: 'Inventory', icon: Car },
+    { href: '/leads', label: 'Leads', icon: Users },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
