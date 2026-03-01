@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import LoginForm from '@/features/auth/components/LoginForm';
 
 export const metadata = {
@@ -7,7 +8,9 @@ export const metadata = {
 export default function LoginPage() {
     return (
         <main className="flex min-h-screen items-center justify-center bg-background px-4">
-            <LoginForm />
+            <Suspense>
+                <LoginForm />
+            </Suspense>
         </main>
     );
 }

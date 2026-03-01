@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export function middleware(request: NextRequest) {
+const PUBLIC_PATHS = ['/', '/login'];
+const COOKIE_NAME = 'nova-motors-session';
 
+function isPublic(pathname: string) {
+  return PUBLIC_PATHS.includes(pathname);
+}
+
+function applyCSP(request: NextRequest, response: NextResponse) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  
 
-  
-  const cspHeader = `
+  const csp = `
     default-src 'self';
     script-src 'self' 'nonce-${nonce}' 'strict-dynamic';
     style-src 'self' 'nonce-${nonce}' 'unsafe-inline';
@@ -16,33 +20,38 @@ export function middleware(request: NextRequest) {
     base-uri 'self';
     form-action 'self';
     frame-ancestors 'none';
-    block-all-mixed-content;
     upgrade-insecure-requests;
-  `;
+  `.replace(/\s{2,}/g, ' ').trim();
 
-
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set('x-nonce', nonce);
-  requestHeaders.set('Content-Security-Policy', cspHeader.replace(/\s{2,}/g, ' ').trim());
-
-  const response = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
-  
-  response.headers.set('Content-Security-Policy', cspHeader.replace(/\s{2,}/g, ' ').trim());
+  request.headers.set('x-nonce', nonce);
+  response.headers.set('Content-Security-Policy', csp);
+  response.headers.set('x-nonce', nonce);
 
   return response;
 }
 
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const token = request.cookies.get(COOKIE_NAME)?.value;
+  const authenticated = Boolean(token);
+
+  if (!authenticated && !isPublic(pathname)) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('callbackUrl', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (authenticated && pathname === '/login') {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  const response = NextResponse.next({
+    request: { headers: request.headers },
+  });
+
+  return applyCSP(request, response);
+}
+
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
-  ],
+  matcher: ['/((?!api|_next/static|_next/image|favicon\\.ico|manifest\\.json|icons/).*)'],
 };

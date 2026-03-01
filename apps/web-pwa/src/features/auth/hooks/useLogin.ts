@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -10,6 +10,7 @@ import type { LoginFormData, AuthResponse } from '../schemas/loginSchema';
 
 export function useLogin() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const login = useAuthStore((s) => s.login);
 
     return useMutation({
@@ -24,7 +25,8 @@ export function useLogin() {
         onSuccess: (data) => {
             login(data);
             toast.success(`Welcome back, ${data.username}`);
-            router.push('/dashboard');
+            const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+            router.push(callbackUrl);
         },
 
         onError: (error: unknown) => {

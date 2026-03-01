@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { setSessionCookie, clearSessionCookie } from '@/lib/session';
 
 interface AuthState {
     accessToken: string | null;
@@ -35,7 +36,8 @@ export const useAuthStore = create<AuthState>()(
         (set, get) => ({
             ...INITIAL_STATE,
 
-            login: (data) =>
+            login: (data) => {
+                setSessionCookie(data.access_token, data.expires_in);
                 set({
                     accessToken: data.access_token,
                     username: data.username,
@@ -43,9 +45,13 @@ export const useAuthStore = create<AuthState>()(
                     tenantId: data.tenant_id || null,
                     expiresAt: Date.now() + data.expires_in * 1000,
                     isAuthenticated: true,
-                }),
+                });
+            },
 
-            logout: () => set({ ...INITIAL_STATE }),
+            logout: () => {
+                clearSessionCookie();
+                set({ ...INITIAL_STATE });
+            },
 
             setTenantId: (id) => set({ tenantId: id }),
 

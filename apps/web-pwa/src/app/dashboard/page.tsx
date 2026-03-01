@@ -2,23 +2,20 @@
 
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { LogOut, Building2, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
-    const { username, roles, isAuthenticated, logout, tenantId, isTokenValid } =
+    const { username, roles, isAuthenticated, logout, tenantId } =
         useAuthStore();
     const router = useRouter();
 
-    useEffect(() => {
-        if (!isAuthenticated || !isTokenValid()) {
-            logout();
-            router.push("/login");
-        }
-    }, [isAuthenticated, isTokenValid, logout, router]);
-
     if (!isAuthenticated) return null;
+
+    const handleLogout = () => {
+        logout();
+        router.push("/login");
+    };
 
     return (
         <div className="min-h-screen bg-background p-6">
@@ -28,10 +25,7 @@ export default function DashboardPage() {
                     <Button
                         variant="destructive"
                         size="sm"
-                        onClick={() => {
-                            logout();
-                            router.push("/login");
-                        }}
+                        onClick={handleLogout}
                     >
                         <LogOut size={16} className="mr-2" />
                         Logout
