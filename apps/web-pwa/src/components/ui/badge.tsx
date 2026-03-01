@@ -11,7 +11,7 @@ const badgeVariants = cva(
                 success: "bg-success/10 text-success",
                 warning: "bg-warning/10 text-warning",
                 destructive: "bg-destructive/10 text-destructive",
-                secondary: "bg-slate-100 text-muted",
+                secondary: "bg-surface text-muted",
             },
         },
         defaultVariants: {

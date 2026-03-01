@@ -64,7 +64,7 @@ export default function LoginForm() {
                             <button
                                 type="button"
                                 tabIndex={-1}
-                                className="text-xs font-medium text-muted hover:text-foreground transition-colors"
+                                className="inline-flex h-12 items-center rounded-lg px-2 text-xs font-medium text-muted hover:text-foreground transition-colors"
                             >
                                 Forgot password?
                             </button>
@@ -83,7 +83,7 @@ export default function LoginForm() {
                                 type="button"
                                 tabIndex={-1}
                                 onClick={() => setShowPassword((v) => !v)}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-foreground transition-colors"
+                                className="absolute right-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:text-foreground transition-colors"
                                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                             >
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}

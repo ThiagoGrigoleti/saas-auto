@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 key={item.href}
                                 href={item.href}
                                 className={cn(
-                                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                                    'flex h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
                                     active
                                         ? 'bg-primary/10 text-primary'
                                         : 'text-muted hover:bg-background hover:text-foreground'
@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         </span>
                         <button
                             onClick={handleLogout}
-                            className="rounded-lg p-1.5 text-muted hover:bg-background hover:text-destructive transition-colors"
+                            className="flex h-12 w-12 items-center justify-center rounded-lg text-muted hover:bg-background hover:text-destructive transition-colors"
                         >
                             <LogOut size={16} />
                         </button>

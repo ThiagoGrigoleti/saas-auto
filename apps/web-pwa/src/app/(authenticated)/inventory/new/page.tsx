@@ -11,9 +11,9 @@ export default function NewVehiclePage() {
                 <div>
                     <Link
                         href="/inventory"
-                        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground transition-colors"
+                        className="inline-flex h-12 items-center gap-2 rounded-lg px-2 text-sm text-muted hover:text-foreground transition-colors"
                     >
-                        <ArrowLeft size={14} />
+                        <ArrowLeft size={16} />
                         Back to Inventory
                     </Link>
                     <h1 className="mt-2 text-xl font-semibold text-foreground">

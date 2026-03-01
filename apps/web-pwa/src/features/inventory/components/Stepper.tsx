@@ -29,7 +29,7 @@ export function Stepper({ steps, currentStep }: StepperProps) {
                                     'flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-colors',
                                     completed && 'bg-primary text-white',
                                     active && 'bg-primary text-white',
-                                    !completed && !active && 'bg-slate-100 text-muted'
+                                    !completed && !active && 'bg-surface text-muted'
                                 )}
                             >
                                 {completed ? <Check size={14} /> : index + 1}

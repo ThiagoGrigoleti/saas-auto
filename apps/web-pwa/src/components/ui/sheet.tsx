@@ -50,7 +50,7 @@ function Sheet({ open, onClose, children, className, title }: SheetProps) {
                     )}
                     <button
                         onClick={onClose}
-                        className="ml-auto rounded-lg p-2 text-muted hover:bg-background hover:text-foreground transition-colors"
+                        className="ml-auto flex h-12 w-12 items-center justify-center rounded-lg text-muted hover:bg-background hover:text-foreground transition-colors"
                     >
                         <X size={18} />
                     </button>
