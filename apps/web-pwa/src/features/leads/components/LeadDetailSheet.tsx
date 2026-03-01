@@ -105,6 +105,23 @@ export function LeadDetailSheet({ lead, open, onClose }: LeadDetailSheetProps) {
                         <InfoRow icon={Phone} label="Alternative" value={lead.alternativePhone} />
                     )}
                     <InfoRow icon={Mail} label="Email" value={lead.email} />
+
+                    <div className="mt-3 flex gap-2">
+                        <a
+                            href={`tel:${lead.phone}`}
+                            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-white transition-colors hover:bg-primary-hover"
+                        >
+                            <Phone size={16} />
+                            Call Client
+                        </a>
+                        <a
+                            href={`mailto:${lead.email}`}
+                            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card text-sm font-medium text-foreground transition-colors hover:bg-background"
+                        >
+                            <Mail size={16} />
+                            Send Email
+                        </a>
+                    </div>
                 </div>
 
                 {(lead.vehicleMake || lead.interestedVehicleType) && (

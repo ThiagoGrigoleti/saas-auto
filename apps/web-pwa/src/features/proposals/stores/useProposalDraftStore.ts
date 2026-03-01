@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { Lead } from '@/features/leads/types/lead';
 import type { Vehicle } from '@/features/inventory/types/vehicle';
 import type { SimulationResult } from '@/features/financing/types/simulation';
@@ -25,12 +26,26 @@ const INITIAL_STATE = {
     selectedScenario: null,
 };
 
-export const useProposalDraftStore = create<ProposalDraftState>((set) => ({
-    ...INITIAL_STATE,
-    setStep: (step) => set({ step }),
-    setLead: (lead) => set({ lead }),
-    setVehicle: (vehicle) => set({ vehicle }),
-    setDownPayment: (downPayment) => set({ downPayment }),
-    setSelectedScenario: (selectedScenario) => set({ selectedScenario }),
-    reset: () => set(INITIAL_STATE),
-}));
+export const useProposalDraftStore = create<ProposalDraftState>()(
+    persist(
+        (set) => ({
+            ...INITIAL_STATE,
+            setStep: (step) => set({ step }),
+            setLead: (lead) => set({ lead }),
+            setVehicle: (vehicle) => set({ vehicle }),
+            setDownPayment: (downPayment) => set({ downPayment }),
+            setSelectedScenario: (selectedScenario) => set({ selectedScenario }),
+            reset: () => set(INITIAL_STATE),
+        }),
+        {
+            name: 'proposal-draft',
+            partialize: (state) => ({
+                step: state.step,
+                lead: state.lead,
+                vehicle: state.vehicle,
+                downPayment: state.downPayment,
+                selectedScenario: state.selectedScenario,
+            }),
+        },
+    ),
+);

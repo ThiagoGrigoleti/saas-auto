@@ -45,7 +45,31 @@ export function useUpdateLeadStatus() {
     return useMutation({
         mutationFn: ({ id, status }: { id: string; status: LeadStatus }) =>
             updateLeadStatus(id, status),
-        onSuccess: () => {
+        onMutate: async ({ id, status }) => {
+            await queryClient.cancelQueries({ queryKey: ['leads'] });
+            const previous = queryClient.getQueriesData({ queryKey: ['leads'] });
+
+            queryClient.setQueriesData({ queryKey: ['leads'] }, (old: unknown) => {
+                if (!old || typeof old !== 'object') return old;
+                const page = old as { content: Array<{ id: string; status: string }> };
+                return {
+                    ...page,
+                    content: page.content.map((l) =>
+                        l.id === id ? { ...l, status } : l,
+                    ),
+                };
+            });
+
+            return { previous };
+        },
+        onError: (_err, _vars, context) => {
+            if (context?.previous) {
+                for (const [key, data] of context.previous) {
+                    queryClient.setQueryData(key, data);
+                }
+            }
+        },
+        onSettled: () => {
             queryClient.invalidateQueries({ queryKey: ['leads'] });
         },
     });

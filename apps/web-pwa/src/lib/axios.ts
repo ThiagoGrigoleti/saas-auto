@@ -28,7 +28,7 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
     (response) => response,
-    (error: AxiosError) => {
+    async (error: AxiosError) => {
         if (error.response?.status === 401) {
             const store = useAuthStore.getState();
 
@@ -43,7 +43,18 @@ api.interceptors.response.use(
         }
 
         if (error.response && error.response.status >= 400) {
-            const message = extractErrorMessage(error.response.data);
+            let payload = error.response.data;
+
+            if (payload instanceof Blob) {
+                try {
+                    const text = await payload.text();
+                    payload = JSON.parse(text);
+                } catch {
+                    payload = null;
+                }
+            }
+
+            const message = extractErrorMessage(payload);
             toast.error(message ?? `Request failed (${error.response.status})`);
             return Promise.reject(error);
         }
