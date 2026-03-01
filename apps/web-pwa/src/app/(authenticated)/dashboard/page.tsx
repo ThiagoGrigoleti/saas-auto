@@ -1,36 +1,17 @@
 "use client";
 
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
-import { useRouter } from "next/navigation";
-import { LogOut, Building2, Shield } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Building2, Shield } from "lucide-react";
 
 export default function DashboardPage() {
-    const { username, roles, isAuthenticated, logout, tenantId } =
-        useAuthStore();
-    const router = useRouter();
+    const { username, roles, isAuthenticated, tenantId } = useAuthStore();
 
     if (!isAuthenticated) return null;
-
-    const handleLogout = () => {
-        logout();
-        router.push("/login");
-    };
 
     return (
         <div className="min-h-screen bg-background p-6">
             <div className="mx-auto max-w-3xl">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
-                    <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={handleLogout}
-                    >
-                        <LogOut size={16} className="mr-2" />
-                        Logout
-                    </Button>
-                </div>
+                <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
 
                 <div className="mt-6 rounded-2xl border border-border bg-card p-6 shadow-sm">
                     <p className="text-foreground">
