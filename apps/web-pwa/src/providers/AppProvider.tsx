@@ -16,7 +16,18 @@ export default function AppProvider({ children }: { children: React.ReactNode })
     return (
         <QueryClientProvider client={queryClient}>
             {children}
-            <Toaster richColors position="top-right" />
+            <Toaster
+                position="top-right"
+                toastOptions={{
+                    classNames: {
+                        toast: 'border border-border bg-card text-foreground shadow-lg',
+                        title: 'text-sm font-medium',
+                        description: 'text-xs text-muted',
+                        error: 'border-destructive/30 bg-destructive/5 text-destructive',
+                        success: 'border-success/30 bg-success/5 text-success',
+                    },
+                }}
+            />
         </QueryClientProvider>
     );
 }

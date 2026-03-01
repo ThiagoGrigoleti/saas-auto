@@ -34,13 +34,6 @@ export function VehicleWizard() {
                 toast.success('Vehicle registered successfully');
                 router.push('/inventory');
             },
-            onError: (error) => {
-                toast.error(
-                    error instanceof Error
-                        ? error.message
-                        : 'Failed to register vehicle'
-                );
-            },
         });
     };
 

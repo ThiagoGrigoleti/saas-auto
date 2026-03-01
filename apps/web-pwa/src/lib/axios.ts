@@ -1,6 +1,8 @@
 import axios, { type InternalAxiosRequestConfig, type AxiosError } from 'axios';
+import { toast } from 'sonner';
 import { useAuthStore } from '@/features/auth/stores/useAuthStore';
 import { clearSessionCookie } from '@/lib/session';
+import { extractErrorMessage } from '@/lib/errors';
 
 export const api = axios.create({
     baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
@@ -37,7 +39,19 @@ api.interceptors.response.use(
                     globalThis.window.location.href = '/login';
                 }
             }
+            return Promise.reject(error);
         }
+
+        if (error.response && error.response.status >= 400) {
+            const message = extractErrorMessage(error.response.data);
+            toast.error(message ?? `Request failed (${error.response.status})`);
+            return Promise.reject(error);
+        }
+
+        if (error.code === 'ECONNABORTED' || !error.response) {
+            toast.error('Unable to reach the server. Please try again later.');
+        }
+
         return Promise.reject(error);
     },
 );
