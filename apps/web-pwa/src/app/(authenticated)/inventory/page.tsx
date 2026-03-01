@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useCallback } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { SlidersHorizontal, Plus } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useVehicles } from '@/features/inventory/hooks/useVehicles';
 import { VehicleTable } from '@/features/inventory/components/VehicleTable';
 import { VehicleFilters } from '@/features/inventory/components/VehicleFilters';
@@ -42,19 +43,25 @@ export default function InventoryPage() {
                                 : 'Loading vehicles...'}
                         </p>
                     </div>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setFiltersOpen(true)}
-                    >
-                        <SlidersHorizontal size={16} className="mr-2" />
-                        Filters
-                        {activeFilterCount > 0 && (
-                            <span className="ml-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
-                                {activeFilterCount}
-                            </span>
-                        )}
-                    </Button>
+                    <div className="flex gap-3">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setFiltersOpen(true)}
+                        >
+                            <SlidersHorizontal size={16} className="mr-2" />
+                            Filters
+                            {activeFilterCount > 0 && (
+                                <span className="ml-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
+                                    {activeFilterCount}
+                                </span>
+                            )}
+                        </Button>
+                        <Link href="/inventory/new" className={buttonVariants({ size: 'sm' })}>
+                            <Plus size={16} className="mr-2" />
+                            New Vehicle
+                        </Link>
+                    </div>
                 </div>
 
                 {isError && (
