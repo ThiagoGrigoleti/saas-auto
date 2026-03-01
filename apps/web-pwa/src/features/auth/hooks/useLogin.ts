@@ -1,32 +1,50 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { api } from '@/lib/axios';
-import { useAuthStore } from '../stores/useAuthStore';
-import { LoginFormData, AuthResponse } from '../schemas/loginSchema';
 import axios from 'axios';
+
+import { api } from '@/lib/axios';
+import { isProblemDetail, problemMessage } from '@/lib/errors';
+import { useAuthStore } from '../stores/useAuthStore';
+import type { LoginFormData, AuthResponse } from '../schemas/loginSchema';
 
 export function useLogin() {
     const router = useRouter();
-    const login = useAuthStore((state) => state.login);
+    const login = useAuthStore((s) => s.login);
 
     return useMutation({
-        mutationFn: async (data: LoginFormData) => {
-            const response = await api.post<AuthResponse>('/auth/token', data);
+        mutationFn: async (data: LoginFormData): Promise<AuthResponse> => {
+            const response = await api.post<AuthResponse>('/auth/token', {
+                username: data.email,
+                password: data.password,
+            });
             return response.data;
         },
+
         onSuccess: (data) => {
             login(data);
-            toast.success(`Welcome back, ${data.username}!`);
+            toast.success(`Welcome back, ${data.username}`);
             router.push('/dashboard');
         },
-        onError: (error) => {
+
+        onError: (error: unknown) => {
             if (axios.isAxiosError(error) && error.response?.data) {
-                const message = error.response.data.message || 'Authentication failed';
-                toast.error(message);
-            } else {
-                toast.error('An unexpected error occurred. Please try again.');
+                const body = error.response.data;
+
+                if (isProblemDetail(body)) {
+                    toast.error(problemMessage(body));
+                    return;
+                }
+
+                const message =
+                    (body as Record<string, unknown>).message ??
+                    (body as Record<string, unknown>).error ??
+                    'Authentication failed';
+                toast.error(String(message));
+                return;
             }
+
+            toast.error('Unable to reach the server. Please try again later.');
         },
     });
 }

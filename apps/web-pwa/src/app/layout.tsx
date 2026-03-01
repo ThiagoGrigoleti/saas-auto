@@ -6,23 +6,21 @@ import AppProvider from '@/providers/AppProvider';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Nova Motors SaaS',
-  description: 'Enterprise Vehicle Management',
-  manifest: '/manifest.json',
+    title: 'Nova Motors SaaS',
+    description: 'Enterprise Vehicle Management',
+    manifest: '/manifest.json',
 };
 
 export default function RootLayout({
-  children,
+    children,
 }: {
-  children: React.ReactNode;
+    children: React.ReactNode;
 }) {
-  return (
-    <html lang="pt-BR">
-      <body className={inter.className}>
-        <AppProvider>
-          {children}
-        </AppProvider>
-      </body>
-    </html>
-  );
+    return (
+        <html lang="pt-BR">
+            <body className={inter.className}>
+                <AppProvider>{children}</AppProvider>
+            </body>
+        </html>
+    );
 }

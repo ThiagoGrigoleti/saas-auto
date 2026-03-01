@@ -3,36 +3,68 @@
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { LogOut, Building2, Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
-    const { username, roles, isAuthenticated, logout, tenantId } = useAuthStore();
+    const { username, roles, isAuthenticated, logout, tenantId, isTokenValid } =
+        useAuthStore();
     const router = useRouter();
 
     useEffect(() => {
-        if (!isAuthenticated) {
+        if (!isAuthenticated || !isTokenValid()) {
+            logout();
             router.push("/login");
         }
-    }, [isAuthenticated, router]);
+    }, [isAuthenticated, isTokenValid, logout, router]);
+
+    if (!isAuthenticated) return null;
 
     return (
-        <div className="p-8">
-            <h1 className="text-3xl font-bold mb-4">Dashboard</h1>
-            <div className="bg-white p-6 rounded-lg shadow">
-                <p className="text-gray-700 mb-2">Welcome back, <span className="font-semibold">{username}</span>!</p>
-                <div className="p-4 bg-blue-50 rounded mb-4">
-                    <p className="text-sm text-blue-800">Tenant ID: {tenantId || "Not Selected"}</p>
-                    <p className="text-sm text-blue-800">Roles: {roles.join(", ")}</p>
+        <div className="min-h-screen bg-background p-6">
+            <div className="mx-auto max-w-3xl">
+                <div className="flex items-center justify-between">
+                    <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
+                    <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => {
+                            logout();
+                            router.push("/login");
+                        }}
+                    >
+                        <LogOut size={16} className="mr-2" />
+                        Logout
+                    </Button>
                 </div>
 
-                <button
-                    onClick={() => {
-                        logout();
-                        router.push("/login");
-                    }}
-                    className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-                >
-                    Logout
-                </button>
+                <div className="mt-6 rounded-2xl border border-border bg-card p-6 shadow-sm">
+                    <p className="text-foreground">
+                        Welcome back,{" "}
+                        <span className="font-semibold">{username}</span>
+                    </p>
+
+                    <div className="mt-4 space-y-3">
+                        <div className="flex items-center gap-3 rounded-lg bg-background p-4">
+                            <Building2 size={18} className="text-muted" />
+                            <div>
+                                <p className="text-xs font-medium text-muted">Tenant</p>
+                                <p className="text-sm font-semibold text-foreground">
+                                    {tenantId || "Not selected"}
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3 rounded-lg bg-background p-4">
+                            <Shield size={18} className="text-muted" />
+                            <div>
+                                <p className="text-xs font-medium text-muted">Roles</p>
+                                <p className="text-sm font-semibold text-foreground">
+                                    {roles.join(", ")}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );

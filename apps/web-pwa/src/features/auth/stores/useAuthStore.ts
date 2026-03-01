@@ -5,43 +5,67 @@ interface AuthState {
     accessToken: string | null;
     username: string | null;
     roles: string[];
-    isAuthenticated: boolean;
     tenantId: string | null;
-    login: (data: { access_token: string; username: string; roles: string[]; tenant_id: string }) => void;
+    expiresAt: number | null;
+    isAuthenticated: boolean;
+
+    login: (data: {
+        access_token: string;
+        username: string;
+        roles: string[];
+        tenant_id: string;
+        expires_in: number;
+    }) => void;
     logout: () => void;
     setTenantId: (id: string) => void;
+    isTokenValid: () => boolean;
 }
+
+const INITIAL_STATE: Pick<AuthState, 'accessToken' | 'username' | 'roles' | 'tenantId' | 'expiresAt' | 'isAuthenticated'> = {
+    accessToken: null,
+    username: null,
+    roles: [],
+    tenantId: null,
+    expiresAt: null,
+    isAuthenticated: false,
+};
 
 export const useAuthStore = create<AuthState>()(
     persist(
-        (set) => ({
-            accessToken: null,
-            username: null,
-            roles: [],
-            isAuthenticated: false,
-            tenantId: null,
+        (set, get) => ({
+            ...INITIAL_STATE,
 
-            login: (data) => set({
-                accessToken: data.access_token,
-                username: data.username,
-                roles: data.roles,
-                isAuthenticated: true,
-                tenantId: data.tenant_id || null,
-            }),
+            login: (data) =>
+                set({
+                    accessToken: data.access_token,
+                    username: data.username,
+                    roles: data.roles,
+                    tenantId: data.tenant_id || null,
+                    expiresAt: Date.now() + data.expires_in * 1000,
+                    isAuthenticated: true,
+                }),
 
-            logout: () => set({
-                accessToken: null,
-                username: null,
-                roles: [],
-                isAuthenticated: false,
-                tenantId: null,
-            }),
+            logout: () => set({ ...INITIAL_STATE }),
 
             setTenantId: (id) => set({ tenantId: id }),
+
+            isTokenValid: () => {
+                const { accessToken, expiresAt } = get();
+                if (!accessToken || !expiresAt) return false;
+                return Date.now() < expiresAt;
+            },
         }),
         {
-            name: 'auth-storage',
+            name: 'nova-motors-auth',
             storage: createJSONStorage(() => localStorage),
-        }
-    )
+            partialize: (state) => ({
+                accessToken: state.accessToken,
+                username: state.username,
+                roles: state.roles,
+                tenantId: state.tenantId,
+                expiresAt: state.expiresAt,
+                isAuthenticated: state.isAuthenticated,
+            }),
+        },
+    ),
 );
